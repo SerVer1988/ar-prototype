@@ -45,13 +45,10 @@
       left: 15px;
       right: 15px;
       z-index: 10;
-
       padding: 10px 14px;
       border-radius: 10px;
-
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0,0,0,0.65);
       color: white;
-
       font-size: 16px;
       text-align: center;
     }
@@ -61,13 +58,10 @@
       top: 65px;
       left: 15px;
       z-index: 10;
-
       padding: 8px 12px;
       border-radius: 8px;
-
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0,0,0,0.6);
       color: white;
-
       font-size: 15px;
     }
 
@@ -76,14 +70,11 @@
       right: 10px;
       top: 10px;
       z-index: 20;
-
       width: 150px;
       padding: 8px;
-
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-
       background: rgba(255,255,255,0.92);
       border-radius: 10px;
     }
@@ -99,17 +90,12 @@
       left: 50%;
       bottom: 30px;
       transform: translateX(-50%);
-
       z-index: 30;
-
       padding: 14px 25px;
-
       border: none;
       border-radius: 12px;
-
       background: #2196f3;
       color: white;
-
       font-size: 18px;
       font-weight: bold;
     }
@@ -121,23 +107,23 @@
 
 <body>
 
-  <video id="camera" autoplay playsinline muted></video>
+<video id="camera" autoplay playsinline muted></video>
 
-  <canvas id="overlay"></canvas>
+<canvas id="overlay"></canvas>
 
-  <div id="status">
-    Нажми «Запустить камеру»
-  </div>
+<div id="status">
+  Нажми «Запустить камеру»
+</div>
 
-  <div id="markers">
-    Маркеры: 0 / 4
-  </div>
+<div id="markers">
+  Маркеры: 0 / 4
+</div>
 
-  <div id="markerSheet"></div>
+<div id="markerSheet"></div>
 
-  <button id="startBtn">
-    Запустить камеру
-  </button>
+<button id="startBtn">
+  Запустить камеру
+</button>
 
 <script>
 
@@ -156,23 +142,25 @@ let running = false;
 
 
 // ═══════════════════════════════════════
-// СОЗДАНИЕ МАРКЕРОВ
+// МАРКЕРЫ
 // ═══════════════════════════════════════
 
 function createMarkerSheet() {
 
   markerSheet.innerHTML = "";
 
-  const dictionary = new AR.Dictionary("ARUCO");
+  const dictionary =
+    new AR.Dictionary("ARUCO");
 
   [0, 1, 2, 3].forEach(id => {
 
-    const div = document.createElement("div");
+    const div =
+      document.createElement("div");
+
     div.className = "marker";
 
-    const svgText = dictionary.generateSVG(id);
-
-    div.innerHTML = svgText;
+    div.innerHTML =
+      dictionary.generateSVG(id);
 
     markerSheet.appendChild(div);
   });
@@ -182,22 +170,28 @@ createMarkerSheet();
 
 
 // ═══════════════════════════════════════
-// РАЗМЕР CANVAS
+// CANVAS
 // ═══════════════════════════════════════
 
 function resizeCanvas() {
 
-  overlay.width = window.innerWidth;
-  overlay.height = window.innerHeight;
+  overlay.width =
+    window.innerWidth;
+
+  overlay.height =
+    window.innerHeight;
 }
 
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener(
+  "resize",
+  resizeCanvas
+);
 
 resizeCanvas();
 
 
 // ═══════════════════════════════════════
-// ЗАПУСК КАМЕРЫ
+// КАМЕРА
 // ═══════════════════════════════════════
 
 async function startCamera() {
@@ -237,7 +231,8 @@ async function startCamera() {
       });
 
 
-    video.srcObject = stream;
+    video.srcObject =
+      stream;
 
 
     await new Promise(resolve => {
@@ -264,14 +259,16 @@ async function startCamera() {
     statusEl.textContent =
       "Камера работает. Наведи её на маркеры.";
 
-    startBtn.style.display = "none";
+    startBtn.style.display =
+      "none";
 
 
     try {
 
-      detector = new AR.Detector({
-        dictionaryName: "ARUCO"
-      });
+      detector =
+        new AR.Detector({
+          dictionaryName: "ARUCO"
+        });
 
     } catch (error) {
 
@@ -446,6 +443,88 @@ function processFrame() {
 
 
 // ═══════════════════════════════════════
+// ЦЕНТР МАРКЕРА
+// ═══════════════════════════════════════
+
+function getMarkerCenter(
+  marker,
+  scaleX,
+  scaleY
+) {
+
+  let x = 0;
+  let y = 0;
+
+
+  marker.corners.forEach(point => {
+
+    x +=
+      point.x * scaleX;
+
+    y +=
+      point.y * scaleY;
+  });
+
+
+  return {
+
+    x:
+      x / marker.corners.length,
+
+    y:
+      y / marker.corners.length
+  };
+}
+
+
+// ═══════════════════════════════════════
+// СОРТИРОВКА 4 ТОЧЕК
+//
+// Получаем:
+// 0 = верхняя левая
+// 1 = верхняя правая
+// 2 = нижняя правая
+// 3 = нижняя левая
+// ═══════════════════════════════════════
+
+function orderPoints(points) {
+
+  const centerX =
+    points.reduce(
+      (sum, p) => sum + p.x,
+      0
+    ) / points.length;
+
+
+  const centerY =
+    points.reduce(
+      (sum, p) => sum + p.y,
+      0
+    ) / points.length;
+
+
+  const top =
+    points
+      .filter(p => p.y < centerY)
+      .sort((a, b) => a.x - b.x);
+
+
+  const bottom =
+    points
+      .filter(p => p.y >= centerY)
+      .sort((a, b) => b.x - a.x);
+
+
+  return [
+    top[0],
+    top[1],
+    bottom[0],
+    bottom[1]
+  ];
+}
+
+
+// ═══════════════════════════════════════
 // ОТРИСОВКА
 // ═══════════════════════════════════════
 
@@ -472,26 +551,27 @@ function drawMarkers(
     sourceHeight;
 
 
-  const found = {};
+  const validMarkers =
+    markers.filter(marker =>
+      [0,1,2,3].includes(marker.id)
+    );
+
+
+  const count =
+    validMarkers.length;
+
+
+  markersEl.textContent =
+    "Маркеры: " +
+    count +
+    " / 4";
 
 
   // ─────────────────────────────────────
-  // РИСУЕМ НАЙДЕННЫЕ МАРКЕРЫ
+  // РИСУЕМ САМИ МАРКЕРЫ
   // ─────────────────────────────────────
 
-  markers.forEach(marker => {
-
-    if (
-      ![0, 1, 2, 3]
-        .includes(marker.id)
-    ) {
-      return;
-    }
-
-
-    found[marker.id] =
-      marker;
-
+  validMarkers.forEach(marker => {
 
     const corners =
       marker.corners;
@@ -539,38 +619,19 @@ function drawMarkers(
     ctx.stroke();
 
 
-    // Центр маркера
-
-    let centerX = 0;
-    let centerY = 0;
-
-
-    corners.forEach(point => {
-
-      centerX +=
-        point.x;
-
-      centerY +=
-        point.y;
-    });
-
-
-    centerX /=
-      corners.length;
-
-    centerY /=
-      corners.length;
-
-
-    centerX *= scaleX;
-    centerY *= scaleY;
+    const center =
+      getMarkerCenter(
+        marker,
+        scaleX,
+        scaleY
+      );
 
 
     ctx.beginPath();
 
     ctx.arc(
-      centerX,
-      centerY,
+      center.x,
+      center.y,
       8,
       0,
       Math.PI * 2
@@ -592,25 +653,15 @@ function drawMarkers(
 
     ctx.fillText(
       "ID " + marker.id,
-      centerX + 12,
-      centerY
+      center.x + 12,
+      center.y
     );
 
   });
 
 
-  const count =
-    Object.keys(found).length;
-
-
-  markersEl.textContent =
-    "Маркеры: " +
-    count +
-    " / 4";
-
-
   // ─────────────────────────────────────
-  // ЕСЛИ НЕ ВСЕ 4 МАРКЕРА
+  // ЖДЁМ 4 МАРКЕРА
   // ─────────────────────────────────────
 
   if (count < 4) {
@@ -633,51 +684,53 @@ function drawMarkers(
 
 
   // ─────────────────────────────────────
-  // ЦЕНТРЫ 4 МАРКЕРОВ
+  // ЦЕНТРЫ
   // ─────────────────────────────────────
 
-  function markerCenter(marker) {
+  const points =
+    validMarkers.map(marker => {
 
-    let x = 0;
-    let y = 0;
+      const p =
+        getMarkerCenter(
+          marker,
+          scaleX,
+          scaleY
+        );
 
-
-    marker.corners.forEach(point => {
-
-      x +=
-        point.x * scaleX;
-
-      y +=
-        point.y * scaleY;
+      return {
+        x: p.x,
+        y: p.y
+      };
     });
 
 
-    return {
+  // ─────────────────────────────────────
+  // ПРАВИЛЬНЫЙ ПОРЯДОК
+  // ─────────────────────────────────────
 
-      x:
-        x / marker.corners.length,
+  const ordered =
+    orderPoints(points);
 
-      y:
-        y / marker.corners.length
-    };
+
+  const p0 = ordered[0];
+  const p1 = ordered[1];
+  const p2 = ordered[2];
+  const p3 = ordered[3];
+
+
+  // Проверка
+  if (
+    !p0 ||
+    !p1 ||
+    !p2 ||
+    !p3
+  ) {
+    return;
   }
 
 
-  const p0 =
-    markerCenter(found[0]);
-
-  const p1 =
-    markerCenter(found[1]);
-
-  const p2 =
-    markerCenter(found[2]);
-
-  const p3 =
-    markerCenter(found[3]);
-
-
   // ─────────────────────────────────────
-  // ГОЛУБАЯ РАБОЧАЯ ОБЛАСТЬ
+  // РАБОЧАЯ ОБЛАСТЬ
   // ─────────────────────────────────────
 
   ctx.beginPath();
@@ -708,13 +761,13 @@ function drawMarkers(
   ctx.lineWidth = 4;
 
   ctx.strokeStyle =
-    "rgba(0,255,255,0.9)";
+    "rgba(0,255,255,0.95)";
 
   ctx.stroke();
 
 
   // ─────────────────────────────────────
-  // ЦЕНТР РАБОЧЕЙ ОБЛАСТИ
+  // ЦЕНТР
   // ─────────────────────────────────────
 
   const cx =
@@ -782,7 +835,7 @@ function drawMarkers(
 
 
   // ─────────────────────────────────────
-  // КРАСНЫЙ КРУГ
+  // КРАСНЫЙ ОВАЛ
   // ─────────────────────────────────────
 
   ctx.beginPath();
@@ -806,7 +859,9 @@ function drawMarkers(
   ctx.stroke();
 
 
-  // Центр
+  // ─────────────────────────────────────
+  // ЦЕНТРАЛЬНАЯ ТОЧКА
+  // ─────────────────────────────────────
 
   ctx.beginPath();
 
