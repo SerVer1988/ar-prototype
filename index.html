@@ -1240,13 +1240,13 @@ function showMarkers(){
       new cv.Mat();
 
 
-    cv.aruco.generateImageMarker(
-      dictionary,
-      id,
-      size,
-      marker,
-      1
-    );
+   cv.aruco_Dictionary.drawMarker(
+  dictionary,
+  id,
+  size,
+  marker,
+  1
+);
 
 
     const temp =
