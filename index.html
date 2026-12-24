@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
-<title>ColorKnitter AR Prototype</title>
+<title>AR Prototype</title>
 
 <style>
 *{
@@ -22,424 +21,526 @@ html,body{
   font-family:Arial,sans-serif;
 }
 
-#app{
-  position:fixed;
-  inset:0;
-  background:#000;
-}
-
 #video{
-  position:absolute;
+  position:fixed;
   inset:0;
   width:100%;
   height:100%;
   object-fit:cover;
+  background:#111;
 }
 
-#canvas{
-  position:absolute;
+#overlay{
+  position:fixed;
   inset:0;
   width:100%;
   height:100%;
   pointer-events:none;
 }
 
-#ui{
-  position:absolute;
-  left:0;
-  right:0;
-  top:0;
-  padding:12px;
-  z-index:10;
-  pointer-events:none;
-}
+#panel{
+  position:fixed;
+  top:12px;
+  left:12px;
+  right:12px;
+  z-index:20;
 
-.panel{
-  display:inline-flex;
-  flex-direction:column;
-  gap:6px;
-  padding:10px 12px;
-  border-radius:12px;
-  background:rgba(0,0,0,.68);
+  padding:12px;
+
+  background:rgba(0,0,0,.75);
   color:#fff;
+
+  border-radius:14px;
+
   font-size:14px;
 }
 
 #status{
   font-weight:bold;
-}
-
-button{
-  pointer-events:auto;
-  border:0;
-  border-radius:10px;
-  padding:11px 15px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-#startBtn{
-  background:#fff;
-  color:#000;
-}
-
-#printBtn{
-  margin-top:6px;
-  background:#444;
-  color:#fff;
+  margin-bottom:5px;
 }
 
 #markers{
   color:#aaa;
+  margin-bottom:10px;
 }
 
 #error{
-  color:#ff7777;
-  max-width:320px;
+  color:#ff7070;
+  margin-top:8px;
 }
 
-#markerSheet{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:100;
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 16px;
+  font-size:15px;
+  font-weight:bold;
+  margin-right:6px;
+  margin-bottom:6px;
+}
+
+#start{
   background:#fff;
   color:#000;
+}
+
+#sheet{
+  background:#444;
+  color:#fff;
+}
+
+#markerPage{
+  display:none;
+
+  position:fixed;
+  inset:0;
+
+  z-index:100;
+
+  background:#fff;
+
   overflow:auto;
+
   padding:20px;
+
+  color:#000;
 }
 
 #markerCanvas{
   display:block;
+
   width:700px;
   max-width:100%;
+
   margin:20px auto;
 }
 
-.sheetTitle{
+.markerTitle{
   text-align:center;
-  font-size:24px;
+  font-size:22px;
   font-weight:bold;
 }
 
-.sheetInfo{
+.markerInfo{
   text-align:center;
-  font-size:15px;
-  margin-top:8px;
+  margin:10px auto;
+  max-width:600px;
 }
 
-.closeSheet{
+.close{
   display:block;
-  margin:20px auto;
-  background:#111;
+  margin:15px auto;
+  background:#000;
   color:#fff;
-}
-
-@media print{
-  body>*{
-    display:none!important;
-  }
-
-  #markerSheet{
-    display:block!important;
-    position:static;
-    padding:0;
-  }
-
-  .closeSheet,
-  .sheetInfo{
-    display:none!important;
-  }
-
-  #markerCanvas{
-    width:180mm;
-    max-width:none;
-    margin:10mm auto;
-  }
 }
 </style>
 </head>
 
+
 <body>
 
-<div id="app">
+<video
+  id="video"
+  autoplay
+  muted
+  playsinline>
+</video>
 
-  <video id="video" autoplay muted playsinline></video>
+<canvas id="overlay"></canvas>
 
-  <canvas id="canvas"></canvas>
 
-  <div id="ui">
-    <div class="panel">
+<div id="panel">
 
-      <div id="status">
-        OpenCV загружается...
-      </div>
-
-      <div id="markers">
-        Маркеры: 0 / 4
-      </div>
-
-      <div id="error"></div>
-
-      <button id="startBtn">
-        Запустить камеру
-      </button>
-
-      <button id="printBtn">
-        Показать лист маркеров
-      </button>
-
-    </div>
+  <div id="status">
+    Загружаем OpenCV...
   </div>
+
+  <div id="markers">
+    Маркеры: 0 / 4
+  </div>
+
+  <button id="start">
+    Запустить камеру
+  </button>
+
+  <button id="sheet">
+    Маркеры
+  </button>
+
+  <div id="error"></div>
 
 </div>
 
 
-<div id="markerSheet">
+<div id="markerPage">
 
-  <div class="sheetTitle">
-    AR-прототип — лист маркеров
+  <div class="markerTitle">
+    AR-прототип — маркеры
   </div>
 
-  <div class="sheetInfo">
-    Распечатайте этот лист без изменения масштаба.
-    Маркеры должны оставаться квадратными.
+  <div class="markerInfo">
+    Распечатайте страницу без изменения масштаба.
+    Не используйте режим «Подогнать под страницу».
   </div>
 
   <canvas id="markerCanvas"></canvas>
 
-  <button class="closeSheet" onclick="closeMarkerSheet()">
+  <button
+    class="close"
+    onclick="closeMarkers()">
     Закрыть
   </button>
 
 </div>
 
 
-<script async
-  src="https://docs.opencv.org/4.10.0/opencv.js">
+<script
+  src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js">
 </script>
 
 
 <script>
 
-const video = document.getElementById('video');
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
+const video =
+  document.getElementById('video');
 
-const statusEl = document.getElementById('status');
-const markersEl = document.getElementById('markers');
-const errorEl = document.getElementById('error');
+const overlay =
+  document.getElementById('overlay');
 
-const startBtn = document.getElementById('startBtn');
-const printBtn = document.getElementById('printBtn');
+const ctx =
+  overlay.getContext('2d');
+
+const statusEl =
+  document.getElementById('status');
+
+const markersEl =
+  document.getElementById('markers');
+
+const errorEl =
+  document.getElementById('error');
+
+const startBtn =
+  document.getElementById('start');
+
+const sheetBtn =
+  document.getElementById('sheet');
+
 
 let stream = null;
-let running = false;
+
+let cameraRunning = false;
+
 let cvReady = false;
 
 let detector = null;
+
 let dictionary = null;
 
 
-/* =========================================================
-   НАСТРОЙКИ
-========================================================= */
-
-const MARKER_IDS = [0,1,2,3];
-
-const NAIL_COUNT = 80;
-
-const markerSize = 120;
-
-
-/* =========================================================
-   ОЖИДАНИЕ OPENCV
-========================================================= */
+/* =====================================================
+   OPENCV
+===================================================== */
 
 function waitForOpenCV(){
 
-  if(typeof cv !== 'undefined' && cv.Mat){
+  if(
+    typeof cv !== 'undefined' &&
+    cv.Mat
+  ){
 
     cvReady = true;
 
     statusEl.textContent =
-      'OpenCV готов. Нажмите «Запустить камеру».';
+      'OpenCV готов.';
 
     return;
   }
 
-  setTimeout(waitForOpenCV,200);
+  setTimeout(
+    waitForOpenCV,
+    300
+  );
 }
+
 
 waitForOpenCV();
 
 
-/* =========================================================
-   ЗАПУСК КАМЕРЫ
-========================================================= */
+/* =====================================================
+   КАМЕРА
+===================================================== */
 
-startBtn.onclick = async () => {
+startBtn.addEventListener(
+  'click',
+  startCamera
+);
 
-  if(!cvReady){
 
-    showError('OpenCV ещё загружается.');
+async function startCamera(){
+
+  errorEl.textContent = '';
+
+  statusEl.textContent =
+    'Запрашиваем камеру...';
+
+
+  if(
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ){
+
+    showError(
+      'Браузер не поддерживает доступ к камере.'
+    );
 
     return;
   }
 
+
   try{
 
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream =
+      await navigator.mediaDevices.getUserMedia({
 
-      video:{
-        facingMode:{
-          ideal:'environment'
+        video:{
+          facingMode:{
+            ideal:'environment'
+          },
+
+          width:{
+            ideal:1280
+          },
+
+          height:{
+            ideal:720
+          }
         },
 
-        width:{
-          ideal:1920
-        },
+        audio:false
 
-        height:{
-          ideal:1080
-        }
-      },
+      });
 
-      audio:false
 
-    });
+    video.srcObject =
+      stream;
 
-    video.srcObject = stream;
 
     await video.play();
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
 
-    initDetector();
+    resizeCanvas();
 
-    running = true;
+
+    cameraRunning = true;
+
+    startBtn.style.display =
+      'none';
+
 
     statusEl.textContent =
-      'Наведите камеру на 4 маркера.';
+      'Камера работает.';
 
-    startBtn.style.display = 'none';
 
-    requestAnimationFrame(loop);
+    /*
+      Ждём OpenCV отдельно.
+    */
 
-  }catch(err){
+    if(!cvReady){
+
+      statusEl.textContent =
+        'Камера работает. Ждём OpenCV...';
+
+      waitForDetector();
+
+    }else{
+
+      initAR();
+
+    }
+
+  }catch(error){
 
     showError(
-      'Не удалось получить камеру: ' +
-      err.message
+      'Ошибка камеры: ' +
+      error.name +
+      ' — ' +
+      error.message
     );
+
+    statusEl.textContent =
+      'Камера не запущена.';
 
   }
 
-};
+}
 
 
-/* =========================================================
-   ARUCO DETECTOR
-========================================================= */
+/* =====================================================
+   ОЖИДАНИЕ AR
+===================================================== */
 
-function initDetector(){
+function waitForDetector(){
 
-  /*
-    DICT_4X4_50 содержит 50 уникальных маркеров.
-    Используем первые четыре: 0,1,2,3.
-  */
+  if(!cameraRunning) return;
 
-  dictionary =
-    new cv.aruco_Dictionary(
+  if(
+    typeof cv !== 'undefined' &&
+    cv.Mat
+  ){
+
+    cvReady = true;
+
+    initAR();
+
+    return;
+  }
+
+  setTimeout(
+    waitForDetector,
+    300
+  );
+}
+
+
+/* =====================================================
+   ARUCO
+===================================================== */
+
+function initAR(){
+
+  try{
+
+    dictionary =
       cv.aruco.getPredefinedDictionary(
         cv.aruco.DICT_4X4_50
-      )
+      );
+
+
+    const parameters =
+      new cv.aruco.DetectorParameters();
+
+
+    detector =
+      new cv.aruco.ArucoDetector(
+        dictionary,
+        parameters
+      );
+
+
+    statusEl.textContent =
+      'AR готов. Покажите 4 маркера.';
+
+
+    requestAnimationFrame(
+      processFrame
     );
 
-  const parameters =
-    new cv.aruco_DetectorParameters();
 
-  detector =
-    new cv.aruco_ArucoDetector(
-      dictionary,
-      parameters
+  }catch(error){
+
+    showError(
+      'Ошибка запуска AR: ' +
+      error.message
     );
-}
-
-
-/* =========================================================
-   ОСНОВНОЙ ЦИКЛ
-========================================================= */
-
-function loop(){
-
-  if(!running) return;
-
-  if(video.readyState >= 2){
-
-    processFrame();
 
   }
 
-  requestAnimationFrame(loop);
 }
 
 
-/* =========================================================
-   ОБРАБОТКА КАДРА
-========================================================= */
+/* =====================================================
+   РАЗМЕР CANVAS
+===================================================== */
+
+function resizeCanvas(){
+
+  overlay.width =
+    video.videoWidth;
+
+  overlay.height =
+    video.videoHeight;
+
+}
+
+
+window.addEventListener(
+  'resize',
+  resizeCanvas
+);
+
+
+/* =====================================================
+   КАДР
+===================================================== */
 
 function processFrame(){
 
-  const src =
-    new cv.Mat(
-      video.videoHeight,
-      video.videoWidth,
-      cv.CV_8UC4
+  if(
+    !cameraRunning ||
+    !detector ||
+    video.readyState < 2
+  ){
+
+    requestAnimationFrame(
+      processFrame
     );
 
+    return;
+  }
+
+
   /*
-    Временно используем canvas для получения
-    текущего изображения камеры.
+    canvas нужен только для
+    чтения изображения камеры.
   */
 
-  const tempCanvas =
+  const frameCanvas =
     document.createElement('canvas');
 
-  tempCanvas.width =
+  frameCanvas.width =
     video.videoWidth;
 
-  tempCanvas.height =
+  frameCanvas.height =
     video.videoHeight;
 
-  const tempCtx =
-    tempCanvas.getContext('2d');
 
-  tempCtx.drawImage(
+  const frameCtx =
+    frameCanvas.getContext('2d');
+
+
+  frameCtx.drawImage(
     video,
     0,
     0,
-    tempCanvas.width,
-    tempCanvas.height
+    frameCanvas.width,
+    frameCanvas.height
   );
 
+
   const imageData =
-    tempCtx.getImageData(
+    frameCtx.getImageData(
       0,
       0,
-      tempCanvas.width,
-      tempCanvas.height
+      frameCanvas.width,
+      frameCanvas.height
     );
 
-  src.data.set(imageData.data);
+
+  const src =
+    cv.matFromImageData(
+      imageData
+    );
 
 
-  const corners = new cv.MatVector();
-  const ids = new cv.Mat();
+  const corners =
+    new cv.MatVector();
 
-  const rejected = new cv.MatVector();
+  const ids =
+    new cv.Mat();
+
+  const rejected =
+    new cv.MatVector();
 
 
   try{
@@ -452,94 +553,111 @@ function processFrame(){
     );
 
 
-    drawAR(corners,ids);
+    drawAR(
+      corners,
+      ids
+    );
 
-  }catch(err){
+  }catch(error){
 
     showError(
-      'Ошибка AR: ' + err.message
+      'AR: ' +
+      error.message
     );
 
   }
 
 
   src.delete();
+
   corners.delete();
+
   ids.delete();
+
   rejected.delete();
+
+
+  requestAnimationFrame(
+    processFrame
+  );
+
 }
 
 
-/* =========================================================
-   ОТРИСОВКА AR
-========================================================= */
+/* =====================================================
+   AR ОТРИСОВКА
+===================================================== */
 
-function drawAR(corners,ids){
+function drawAR(
+  corners,
+  ids
+){
 
   ctx.clearRect(
     0,
     0,
-    canvas.width,
-    canvas.height
+    overlay.width,
+    overlay.height
   );
-
-
-  if(ids.rows === 0){
-
-    markersEl.textContent =
-      'Маркеры: 0 / 4';
-
-    return;
-  }
 
 
   const found = {};
 
 
-  for(let i=0;i<ids.rows;i++){
+  for(
+    let i = 0;
+    i < ids.rows;
+    i++
+  ){
 
     const id =
       ids.intAt(i,0);
 
-    const data =
-      corners.get(i).data32S;
 
-    /*
-      Четыре угла маркера:
+    const points =
+      corners
+        .get(i)
+        .data32F;
 
-      0 = верхний левый
-      1 = верхний правый
-      2 = нижний правый
-      3 = нижний левый
-    */
 
     const pts = [];
 
-    for(let j=0;j<4;j++){
+
+    for(
+      let j = 0;
+      j < 4;
+      j++
+    ){
 
       pts.push({
 
-        x:data[j*2],
+        x:points[j*2],
 
-        y:data[j*2+1]
+        y:points[j*2+1]
 
       });
 
     }
 
-    found[id] = pts;
 
-    drawMarkerOutline(
+    found[id] =
+      pts;
+
+
+    drawMarker(
       pts,
       id
     );
+
   }
 
 
   const count =
-    MARKER_IDS.filter(
-      id => found[id]
-    ).length;
+    [0,1,2,3]
+      .filter(
+        id => found[id]
+      )
+      .length;
 
 
   markersEl.textContent =
@@ -548,108 +666,114 @@ function drawAR(corners,ids){
     ' / 4';
 
 
-  /*
-    Для построения плоскости нужны
-    все четыре маркера.
-  */
-
-  if(count !== 4){
+  if(count < 4){
 
     statusEl.textContent =
-      'Найдены не все маркеры.';
+      'Покажите все 4 маркера.';
 
     return;
   }
 
 
   statusEl.textContent =
-    'AR активен — плоскость обнаружена.';
+    'AR активен';
 
 
   /*
-    Берём внешние углы нашего квадрата.
-
-    Маркер 0 — левый верх
-    Маркер 1 — правый верх
-    Маркер 2 — правый низ
-    Маркер 3 — левый низ
+    Центры четырёх маркеров.
   */
 
-  const quad = [
+  const q = [
 
-    markerCenter(found[0]),
+    center(found[0]),
 
-    markerCenter(found[1]),
+    center(found[1]),
 
-    markerCenter(found[2]),
+    center(found[2]),
 
-    markerCenter(found[3])
+    center(found[3])
 
   ];
 
 
   /*
-    Рисуем виртуальный квадрат.
+    Контур рабочей области.
   */
 
-  drawQuad(quad);
+  drawQuad(q);
 
 
   /*
-    Рисуем виртуальный круг.
+    Виртуальный круг.
   */
 
-  drawVirtualCircle(quad);
+  drawCircle(q);
 
 
   /*
-    Рисуем тестовые гвозди.
+    Виртуальные гвозди.
   */
 
-  drawVirtualNails(quad);
+  drawNails(q);
 
 }
 
 
-/* =========================================================
-   ЦЕНТР МАРКЕРА
-========================================================= */
+/* =====================================================
+   ЦЕНТР
+===================================================== */
 
-function markerCenter(points){
+function center(points){
 
   let x = 0;
   let y = 0;
 
-  for(const p of points){
+
+  for(
+    const p of points
+  ){
 
     x += p.x;
+
     y += p.y;
 
   }
 
+
   return {
 
     x:x / 4,
+
     y:y / 4
 
   };
+
 }
 
 
-/* =========================================================
-   КОНТУР МАРКЕРА
-========================================================= */
+/* =====================================================
+   МАРКЕР
+===================================================== */
 
-function drawMarkerOutline(points,id){
+function drawMarker(
+  points,
+  id
+){
 
   ctx.beginPath();
+
 
   ctx.moveTo(
     points[0].x,
     points[0].y
   );
 
-  for(let i=1;i<4;i++){
+
+  for(
+    let i = 1;
+    i < 4;
+    i++
+  ){
 
     ctx.lineTo(
       points[i].x,
@@ -658,90 +782,112 @@ function drawMarkerOutline(points,id){
 
   }
 
+
   ctx.closePath();
 
-  ctx.strokeStyle =
-    '#00ff88';
 
-  ctx.lineWidth = 3;
+  ctx.strokeStyle =
+    '#00ff66';
+
+  ctx.lineWidth =
+    5;
 
   ctx.stroke();
 
 
   const c =
-    markerCenter(points);
+    center(points);
 
 
   ctx.fillStyle =
-    '#00ff88';
+    '#00ff66';
 
   ctx.font =
-    'bold 22px Arial';
+    'bold 28px Arial';
+
 
   ctx.fillText(
     'M' + id,
     c.x + 10,
     c.y
   );
+
 }
 
 
-/* =========================================================
+/* =====================================================
    КВАДРАТ
-========================================================= */
+===================================================== */
 
 function drawQuad(q){
 
   ctx.beginPath();
 
-  ctx.moveTo(q[0].x,q[0].y);
+  ctx.moveTo(
+    q[0].x,
+    q[0].y
+  );
 
-  for(let i=1;i<4;i++){
 
-    ctx.lineTo(q[i].x,q[i].y);
+  for(
+    let i = 1;
+    i < 4;
+    i++
+  ){
+
+    ctx.lineTo(
+      q[i].x,
+      q[i].y
+    );
 
   }
 
+
   ctx.closePath();
+
 
   ctx.strokeStyle =
     '#00ffff';
 
-  ctx.lineWidth = 3;
+  ctx.lineWidth =
+    4;
 
   ctx.stroke();
+
 }
 
 
-/* =========================================================
-   ПЕРСПЕКТИВНАЯ ИНТЕРПОЛЯЦИЯ
-========================================================= */
+/* =====================================================
+   ПЕРСПЕКТИВНАЯ ТОЧКА
+===================================================== */
 
-function mapPoint(q,u,v){
-
-  /*
-    Билинейная интерполяция.
-
-    u = положение слева направо 0..1
-    v = положение сверху вниз 0..1
-  */
+function mapPoint(
+  q,
+  u,
+  v
+){
 
   const top = {
 
-    x:q[0].x +
+    x:
+      q[0].x +
       (q[1].x-q[0].x)*u,
 
-    y:q[0].y +
+    y:
+      q[0].y +
       (q[1].y-q[0].y)*u
 
   };
 
+
   const bottom = {
 
-    x:q[3].x +
+    x:
+      q[3].x +
       (q[2].x-q[3].x)*u,
 
-    y:q[3].y +
+    y:
+      q[3].y +
       (q[2].y-q[3].y)*u
 
   };
@@ -749,85 +895,92 @@ function mapPoint(q,u,v){
 
   return {
 
-    x:top.x +
+    x:
+      top.x +
       (bottom.x-top.x)*v,
 
-    y:top.y +
+    y:
+      top.y +
       (bottom.y-top.y)*v
 
   };
+
 }
 
 
-/* =========================================================
+/* =====================================================
    КРУГ
-========================================================= */
+===================================================== */
 
-function drawVirtualCircle(q){
+function drawCircle(q){
 
-  const center =
-    mapPoint(q,.5,.5);
+  const c =
+    mapPoint(
+      q,
+      .5,
+      .5
+    );
+
 
   const edge =
-    mapPoint(q,.9,.5);
+    mapPoint(
+      q,
+      .9,
+      .5
+    );
+
 
   const radius =
     Math.hypot(
-      edge.x-center.x,
-      edge.y-center.y
+      edge.x-c.x,
+      edge.y-c.y
     );
 
 
   ctx.beginPath();
 
+
   ctx.arc(
-    center.x,
-    center.y,
+    c.x,
+    c.y,
     radius,
     0,
     Math.PI*2
   );
 
-  ctx.strokeStyle =
-    'rgba(0,255,255,.7)';
 
-  ctx.lineWidth = 3;
+  ctx.strokeStyle =
+    'rgba(0,255,255,.8)';
+
+  ctx.lineWidth =
+    4;
 
   ctx.stroke();
+
 }
 
 
-/* =========================================================
-   ВИРТУАЛЬНЫЕ ГВОЗДИ
-========================================================= */
+/* =====================================================
+   ГВОЗДИ
+===================================================== */
 
-function drawVirtualNails(q){
-
-  const center =
-    mapPoint(q,.5,.5);
-
-  const edge =
-    mapPoint(q,.9,.5);
-
-  const radius =
-    Math.hypot(
-      edge.x-center.x,
-      edge.y-center.y
-    );
-
-
-  /*
-    Детерминированное расположение.
-
-    Пока это тест.
-
-    Позже здесь будет настоящий
-    генератор координат гвоздей.
-  */
+function drawNails(q){
 
   const points = [];
 
-  let seed = 123456;
+  /*
+    ВАЖНО:
+
+    seed постоянный.
+
+    Поэтому при каждом кадре
+    гвозди находятся в одних
+    и тех же местах относительно
+    четырёх маркеров.
+  */
+
+  let seed =
+    123456;
 
 
   function random(){
@@ -841,45 +994,88 @@ function drawVirtualNails(q){
   }
 
 
-  for(let i=0;i<NAIL_COUNT;i++){
+  const c =
+    mapPoint(
+      q,
+      .5,
+      .5
+    );
+
+
+  const edge =
+    mapPoint(
+      q,
+      .9,
+      .5
+    );
+
+
+  const radius =
+    Math.hypot(
+      edge.x-c.x,
+      edge.y-c.y
+    );
+
+
+  for(
+    let i = 0;
+    i < 80;
+    i++
+  ){
 
     const angle =
-      random() * Math.PI * 2;
+      random() *
+      Math.PI *
+      2;
+
 
     const r =
-      Math.sqrt(random()) *
+      Math.sqrt(
+        random()
+      ) *
       radius;
 
-    const x =
-      center.x +
-      Math.cos(angle)*r;
 
-    const y =
-      center.y +
-      Math.sin(angle)*r;
+    points.push({
 
-    points.push({x,y});
+      x:
+        c.x +
+        Math.cos(angle)*r,
+
+      y:
+        c.y +
+        Math.sin(angle)*r
+
+    });
 
   }
 
 
   /*
-    Рисуем гвозди.
+    Все виртуальные гвозди.
   */
 
-  for(let i=0;i<points.length;i++){
+  for(
+    let i = 0;
+    i < points.length;
+    i++
+  ){
 
-    const p = points[i];
+    const p =
+      points[i];
+
 
     ctx.beginPath();
+
 
     ctx.arc(
       p.x,
       p.y,
-      4,
+      5,
       0,
       Math.PI*2
     );
+
 
     ctx.fillStyle =
       '#ffff00';
@@ -888,50 +1084,54 @@ function drawVirtualNails(q){
 
 
     /*
-      Пока показываем номер каждого
-      гвоздя.
-
-      Позже номера уберём и оставим
-      только подсветку нужного.
+      Номер временно показываем,
+      чтобы было видно, что это
+      отдельные точки.
     */
 
     ctx.fillStyle =
-      'rgba(255,255,255,.8)';
+      '#ffffff';
 
     ctx.font =
-      '10px Arial';
+      '11px Arial';
+
 
     ctx.fillText(
-      i+1,
-      p.x+5,
-      p.y-5
+      i + 1,
+      p.x + 7,
+      p.y - 5
     );
 
   }
 
 
   /*
-    Подсвечиваем тестовый гвоздь №1.
+    Первый гвоздь — красный.
   */
 
   if(points[0]){
 
-    const p = points[0];
+    const p =
+      points[0];
+
 
     ctx.beginPath();
+
 
     ctx.arc(
       p.x,
       p.y,
-      12,
+      15,
       0,
       Math.PI*2
     );
 
+
     ctx.strokeStyle =
       '#ff2020';
 
-    ctx.lineWidth = 4;
+    ctx.lineWidth =
+      5;
 
     ctx.stroke();
 
@@ -940,12 +1140,13 @@ function drawVirtualNails(q){
       '#ff2020';
 
     ctx.font =
-      'bold 18px Arial';
+      'bold 20px Arial';
+
 
     ctx.fillText(
       'ГВОЗДЬ №1',
-      p.x+15,
-      p.y+6
+      p.x + 20,
+      p.y + 7
     );
 
   }
@@ -953,104 +1154,119 @@ function drawVirtualNails(q){
 }
 
 
-/* =========================================================
-   ЛИСТ МАРКЕРОВ
-========================================================= */
+/* =====================================================
+   МАРКЕРЫ ДЛЯ ПЕЧАТИ
+===================================================== */
 
-printBtn.onclick = () => {
-
-  document.getElementById(
-    'markerSheet'
-  ).style.display = 'block';
-
-  generateMarkerSheet();
-
-};
+sheetBtn.addEventListener(
+  'click',
+  showMarkers
+);
 
 
-function closeMarkerSheet(){
+function showMarkers(){
 
   document.getElementById(
-    'markerSheet'
-  ).style.display = 'none';
+    'markerPage'
+  ).style.display =
+    'block';
 
-}
 
-
-/* =========================================================
-   ГЕНЕРАЦИЯ ЛИСТА
-========================================================= */
-
-function generateMarkerSheet(){
-
-  if(!cvReady){
+  if(
+    !cvReady ||
+    !dictionary
+  ){
 
     alert(
-      'OpenCV ещё не загрузился.'
+      'OpenCV ещё не готов.'
     );
 
     return;
   }
 
 
-  const c =
+  const canvas =
     document.getElementById(
       'markerCanvas'
     );
 
-  c.width = 1600;
-  c.height = 1100;
 
-  const cctx =
-    c.getContext('2d');
+  canvas.width =
+    1600;
+
+  canvas.height =
+    1100;
 
 
-  cctx.fillStyle = '#fff';
+  const c =
+    canvas.getContext('2d');
 
-  cctx.fillRect(
+
+  c.fillStyle =
+    '#ffffff';
+
+  c.fillRect(
     0,
     0,
-    c.width,
-    c.height
+    canvas.width,
+    canvas.height
   );
 
 
-  /*
-    Параметры маркеров.
-  */
-
-  const size = 240;
-
   const positions = [
 
-    [120,120],
-    [1240,120],
-    [120,740],
-    [1240,740]
+    [120,100],
+
+    [1120,100],
+
+    [120,700],
+
+    [1120,700]
 
   ];
 
 
-  for(let i=0;i<4;i++){
+  const size =
+    320;
+
+
+  for(
+    let id = 0;
+    id < 4;
+    id++
+  ){
 
     const marker =
-      new cv.Mat(
-        size,
-        size,
-        cv.CV_8UC1
-      );
+      new cv.Mat();
 
 
-    cv.aruco.drawMarker(
+    cv.aruco.generateImageMarker(
       dictionary,
-      i,
+      id,
       size,
       marker,
       1
     );
 
 
-    const imgData =
+    const temp =
+      document.createElement(
+        'canvas'
+      );
+
+
+    temp.width =
+      size;
+
+    temp.height =
+      size;
+
+
+    const tempCtx =
+      temp.getContext('2d');
+
+
+    const imageData =
       new ImageData(
         new Uint8ClampedArray(
           marker.data
@@ -1060,37 +1276,37 @@ function generateMarkerSheet(){
       );
 
 
-    const temp =
-      document.createElement('canvas');
-
-    temp.width = size;
-    temp.height = size;
-
-    temp.getContext('2d')
-      .putImageData(
-        imgData,
-        0,
-        0
-      );
-
-
-    cctx.drawImage(
-      temp,
-      positions[i][0],
-      positions[i][1]
+    tempCtx.putImageData(
+      imageData,
+      0,
+      0
     );
 
 
-    cctx.fillStyle =
+    /*
+      Белое поле вокруг маркера.
+      Это важно для надёжного
+      распознавания.
+    */
+
+    c.drawImage(
+      temp,
+      positions[id][0],
+      positions[id][1]
+    );
+
+
+    c.fillStyle =
       '#000';
 
-    cctx.font =
-      'bold 48px Arial';
+    c.font =
+      'bold 42px Arial';
 
-    cctx.fillText(
-      'MARKER ' + i,
-      positions[i][0],
-      positions[i][1] + size + 60
+
+    c.fillText(
+      'MARKER ' + id,
+      positions[id][0],
+      positions[id][1] + size + 55
     );
 
 
@@ -1099,24 +1315,39 @@ function generateMarkerSheet(){
   }
 
 
-  cctx.fillStyle =
+  c.fillStyle =
     '#000';
 
-  cctx.font =
-    '32px Arial';
+  c.font =
+    'bold 28px Arial';
 
-  cctx.fillText(
-    'AR TEST — НЕ МЕНЯТЬ МАСШТАБ ПРИ ПЕЧАТИ',
+
+  c.fillText(
+    'AR PROTOTYPE — MARKERS 0 / 1 / 2 / 3',
     120,
-    1050
+    1040
   );
 
 }
 
 
-/* =========================================================
-   ОШИБКИ
-========================================================= */
+/* =====================================================
+   ЗАКРЫТЬ МАРКЕРЫ
+===================================================== */
+
+function closeMarkers(){
+
+  document.getElementById(
+    'markerPage'
+  ).style.display =
+    'none';
+
+}
+
+
+/* =====================================================
+   ОШИБКА
+===================================================== */
 
 function showError(message){
 
@@ -1126,9 +1357,9 @@ function showError(message){
 }
 
 
-/* =========================================================
-   ОСТАНОВКА ПРИ ЗАКРЫТИИ
-========================================================= */
+/* =====================================================
+   ОСТАНОВКА КАМЕРЫ
+===================================================== */
 
 window.addEventListener(
   'beforeunload',
@@ -1136,9 +1367,11 @@ window.addEventListener(
 
     if(stream){
 
-      stream.getTracks()
+      stream
+        .getTracks()
         .forEach(
-          track => track.stop()
+          track =>
+            track.stop()
         );
 
     }
@@ -1150,4 +1383,3 @@ window.addEventListener(
 
 </body>
 </html>
-```
