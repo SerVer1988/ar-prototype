@@ -2,8 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+      content="width=device-width,
+               initial-scale=1.0,
+               maximum-scale=1.0,
+               user-scalable=no">
 
 <title>AR Prototype</title>
 
@@ -12,7 +16,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -25,31 +30,41 @@ html, body {
 #camera {
   position: fixed;
   inset: 0;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
+
+  background: #000;
 }
 
 #overlay {
   position: fixed;
   inset: 0;
+
   width: 100%;
   height: 100%;
+
   pointer-events: none;
 }
 
 #status {
   position: fixed;
+
   top: 10px;
   left: 10px;
   right: 10px;
-  z-index: 10;
+
+  z-index: 20;
 
   padding: 10px 12px;
+
   border-radius: 10px;
 
-  background: rgba(0,0,0,.7);
-  color: white;
+  background: rgba(0,0,0,.75);
+
+  color: #fff;
 
   font-size: 14px;
   line-height: 1.4;
@@ -57,79 +72,103 @@ html, body {
 
 #markers {
   position: fixed;
+
   left: 10px;
   right: 10px;
   bottom: 10px;
-  z-index: 10;
+
+  z-index: 20;
 
   padding: 10px;
 
-  background: rgba(0,0,0,.75);
-  color: white;
-
   border-radius: 10px;
+
+  background: rgba(0,0,0,.75);
+
+  color: #fff;
+
   font-size: 13px;
 }
 
 #markerSheet {
   position: fixed;
-  right: 10px;
+
   top: 70px;
-  z-index: 20;
+  right: 10px;
+
+  z-index: 30;
 
   width: 130px;
 
   padding: 8px;
-  background: white;
+
+  background: #fff;
+
   border-radius: 10px;
 
   display: grid;
+
   grid-template-columns: 1fr 1fr;
+
   gap: 5px;
 }
 
 .markerBox {
   text-align: center;
+
   font-size: 10px;
+
   color: #000;
 }
 
 .markerBox svg {
   display: block;
+
   width: 55px;
   height: 55px;
+
   margin: auto;
 }
 
-button {
+#startBtn {
   position: fixed;
-  bottom: 70px;
+
   left: 50%;
+  bottom: 70px;
+
   transform: translateX(-50%);
 
-  z-index: 30;
+  z-index: 40;
 
   padding: 12px 20px;
 
   border: 0;
+
   border-radius: 10px;
 
-  background: white;
-  color: black;
+  background: #fff;
+
+  color: #000;
 
   font-size: 16px;
 }
 </style>
 </head>
 
+
 <body>
 
-<video id="camera" autoplay playsinline muted></video>
+<video
+  id="camera"
+  autoplay
+  playsinline
+  muted>
+</video>
 
 <canvas id="overlay"></canvas>
 
 <div id="status">
-  Запуск...
+  Нажми «Запустить камеру»
 </div>
 
 <div id="markers">
@@ -142,258 +181,414 @@ button {
   Запустить камеру
 </button>
 
-<!-- js-aruco2 -->
+
+<!-- ARUCO -->
+
 <script src="https://damianofalcioni.github.io/js-aruco2/src/cv.js"></script>
+
 <script src="https://damianofalcioni.github.io/js-aruco2/src/aruco.js"></script>
+
 
 <script>
 
-const video = document.getElementById("camera");
-const overlay = document.getElementById("overlay");
-const ctx = overlay.getContext("2d");
+const video =
+  document.getElementById("camera");
 
-const statusEl = document.getElementById("status");
-const markersEl = document.getElementById("markers");
-const markerSheet = document.getElementById("markerSheet");
-const startBtn = document.getElementById("startBtn");
+const overlay =
+  document.getElementById("overlay");
+
+const ctx =
+  overlay.getContext("2d");
+
+const statusEl =
+  document.getElementById("status");
+
+const markersEl =
+  document.getElementById("markers");
+
+const markerSheet =
+  document.getElementById("markerSheet");
+
+const startBtn =
+  document.getElementById("startBtn");
+
+
+let stream = null;
 
 let detector = null;
-let stream = null;
-let running = false;
 
-const REQUIRED_MARKERS = [0, 1, 2, 3];
+let running = false;
 
 
 // --------------------------------------------------
-// СОЗДАЁМ МАРКЕРЫ ДЛЯ ПЕЧАТИ
+// МАРКЕРЫ
 // --------------------------------------------------
 
 function createMarkerSheet() {
 
   markerSheet.innerHTML = "";
 
-  const dictionary = new AR.Dictionary("ARUCO");
+  try {
 
-  REQUIRED_MARKERS.forEach(id => {
+    const dictionary =
+      new AR.Dictionary("ARUCO");
 
-    const box = document.createElement("div");
-    box.className = "markerBox";
+    [0, 1, 2, 3].forEach(id => {
 
-    const label = document.createElement("div");
-    label.textContent = "ID " + id;
+      const box =
+        document.createElement("div");
 
-    const svgText = dictionary.generateSVG(id);
+      box.className =
+        "markerBox";
 
-    const svg = document.createElement("div");
-    svg.innerHTML = svgText;
+      const label =
+        document.createElement("div");
 
-    box.appendChild(svg.firstElementChild);
-    box.appendChild(label);
+      label.textContent =
+        "ID " + id;
 
-    markerSheet.appendChild(box);
-  });
+      const svgText =
+        dictionary.generateSVG(id);
+
+      const svgContainer =
+        document.createElement("div");
+
+      svgContainer.innerHTML =
+        svgText;
+
+      const svg =
+        svgContainer.firstElementChild;
+
+      if (svg) {
+        box.appendChild(svg);
+      }
+
+      box.appendChild(label);
+
+      markerSheet.appendChild(box);
+
+    });
+
+  } catch (error) {
+
+    console.error(
+      "Ошибка генерации маркеров:",
+      error
+    );
+
+    markerSheet.innerHTML =
+      "<div>Ошибка AR-библиотеки</div>";
+  }
 }
 
 
 // --------------------------------------------------
-// КАМЕРА
+// CANVAS
+// --------------------------------------------------
+
+function resizeCanvas() {
+
+  overlay.width =
+    window.innerWidth;
+
+  overlay.height =
+    window.innerHeight;
+}
+
+window.addEventListener(
+  "resize",
+  resizeCanvas
+);
+
+
+// --------------------------------------------------
+// ЗАПУСК КАМЕРЫ
 // --------------------------------------------------
 
 async function startCamera() {
-  try {
-    statusEl.textContent = "Запрашиваю камеру...";
 
-    // Если камера уже была запущена — остановить старый поток
+  try {
+
+    statusEl.textContent =
+      "Запрашиваю камеру...";
+
+
+    // Останавливаем старую камеру
+
     if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+
+      stream
+        .getTracks()
+        .forEach(track =>
+          track.stop()
+        );
+
       stream = null;
     }
 
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: {
-          ideal: "environment"
-        },
-        width: {
-          ideal: 1280
-        },
-        height: {
-          ideal: 720
-        }
-      },
-      audio: false
-    });
 
-    // Сначала устанавливаем поток
-    video.srcObject = stream;
+    // Получаем камеру
 
-    // Ждём, пока video действительно получит данные камеры
-    await new Promise((resolve) => {
+    stream =
+      await navigator.mediaDevices.getUserMedia({
+
+        video: {
+
+          facingMode: {
+            ideal: "environment"
+          },
+
+          width: {
+            ideal: 1280
+          },
+
+          height: {
+            ideal: 720
+          }
+
+        },
+
+        audio: false
+
+      });
+
+
+    // Передаём поток video
+
+    video.srcObject =
+      stream;
+
+
+    // Ждём появления видеоданных
+
+    await new Promise(resolve => {
+
       if (video.readyState >= 2) {
+
         resolve();
+
         return;
       }
 
-      video.onloadeddata = () => {
-        video.onloadeddata = null;
-        resolve();
-      };
+
+      video.onloadeddata =
+        () => {
+
+          video.onloadeddata =
+            null;
+
+          resolve();
+
+        };
+
     });
 
-    // И только теперь запускаем воспроизведение
+
+    // Запускаем video
+
     await video.play();
+
 
     statusEl.textContent =
       "Камера работает. Наведи её на маркеры.";
 
-    startBtn.style.display = "none";
 
-    detector = new AR.Detector({
-      dictionaryName: "ARUCO"
-    });
+    startBtn.style.display =
+      "none";
+
+
+    // Создаём AR detector
+
+    try {
+
+      detector =
+        new AR.Detector({
+          dictionaryName: "ARUCO"
+        });
+
+    } catch (error) {
+
+      console.error(
+        "AR Detector:",
+        error
+      );
+
+      statusEl.textContent =
+        "Камера работает, но AR-библиотека не запустилась: " +
+        error.message;
+
+      return;
+    }
+
 
     running = true;
 
     resizeCanvas();
 
-    requestAnimationFrame(processFrame);
+    requestAnimationFrame(
+      processFrame
+    );
 
   } catch (error) {
 
-    console.error("CAMERA ERROR:", error);
+    console.error(
+      "CAMERA ERROR:",
+      error
+    );
+
 
     statusEl.textContent =
       "Ошибка камеры: " +
       error.name +
       " — " +
       error.message;
+
   }
+
 }
-    video.srcObject = stream;
-
-    await video.play();
-
-    statusEl.textContent =
-      "Камера работает. Наведи её на маркеры.";
-
-    startBtn.style.display = "none";
-
-    detector = new AR.Detector({
-      dictionaryName: "ARUCO"
-    });
-
-    running = true;
-
-    resizeCanvas();
-
-    requestAnimationFrame(processFrame);
-
-  } catch (error) {
-
-    console.error(error);
-
-    statusEl.textContent =
-      "Ошибка камеры: " + error.message;
-  }
-}
-
-
-// --------------------------------------------------
-// РАЗМЕР CANVAS
-// --------------------------------------------------
-
-function resizeCanvas() {
-
-  overlay.width = window.innerWidth;
-  overlay.height = window.innerHeight;
-}
-
-window.addEventListener("resize", resizeCanvas);
 
 
 // --------------------------------------------------
 // ОБРАБОТКА КАДРА
 // --------------------------------------------------
 
-const workCanvas = document.createElement("canvas");
-const workCtx = workCanvas.getContext("2d", {
-  willReadFrequently: true
-});
+const workCanvas =
+  document.createElement("canvas");
+
+const workCtx =
+  workCanvas.getContext(
+    "2d",
+    {
+      willReadFrequently: true
+    }
+  );
 
 
 function processFrame() {
 
-  if (!running || !video.videoWidth) {
-    requestAnimationFrame(processFrame);
+  if (
+    !running ||
+    !video.videoWidth
+  ) {
+
+    requestAnimationFrame(
+      processFrame
+    );
+
     return;
   }
 
-  const width = video.videoWidth;
-  const height = video.videoHeight;
 
-  /*
-    Не обрабатываем огромный кадр.
-    Это сильно снижает нагрузку на телефон.
-  */
+  const videoWidth =
+    video.videoWidth;
 
-  const scale = Math.min(1, 640 / width);
+  const videoHeight =
+    video.videoHeight;
 
-  const w = Math.round(width * scale);
-  const h = Math.round(height * scale);
+
+  // Ограничиваем обработку
+  // 640 px по ширине
+
+  const scale =
+    Math.min(
+      1,
+      640 / videoWidth
+    );
+
+
+  const width =
+    Math.round(
+      videoWidth * scale
+    );
+
+  const height =
+    Math.round(
+      videoHeight * scale
+    );
+
 
   if (
-    workCanvas.width !== w ||
-    workCanvas.height !== h
+    workCanvas.width !== width ||
+    workCanvas.height !== height
   ) {
-    workCanvas.width = w;
-    workCanvas.height = h;
+
+    workCanvas.width =
+      width;
+
+    workCanvas.height =
+      height;
+
   }
+
 
   workCtx.drawImage(
     video,
     0,
     0,
-    w,
-    h
+    width,
+    height
   );
+
 
   const imageData =
     workCtx.getImageData(
       0,
       0,
-      w,
-      h
+      width,
+      height
     );
+
 
   let markers = [];
 
+
   try {
 
-    markers = detector.detect(imageData);
+    markers =
+      detector.detect(
+        imageData
+      );
 
   } catch (error) {
 
-    console.error(error);
+    console.error(
+      "AR ERROR:",
+      error
+    );
 
     statusEl.textContent =
-      "Ошибка AR: " + error.message;
+      "Ошибка AR: " +
+      error.message;
 
     running = false;
 
     return;
   }
 
-  drawMarkers(markers, w, h);
 
-  requestAnimationFrame(processFrame);
+  drawMarkers(
+    markers,
+    width,
+    height
+  );
+
+
+  requestAnimationFrame(
+    processFrame
+  );
+
 }
 
 
 // --------------------------------------------------
-// ОТРИСОВКА
+// ОТРИСОВКА МАРКЕРОВ
 // --------------------------------------------------
 
-function drawMarkers(markers, sourceW, sourceH) {
+function drawMarkers(
+  markers,
+  sourceWidth,
+  sourceHeight
+) {
 
   ctx.clearRect(
     0,
@@ -402,111 +597,173 @@ function drawMarkers(markers, sourceW, sourceH) {
     overlay.height
   );
 
+
   const scaleX =
-    overlay.width / sourceW;
+    overlay.width /
+    sourceWidth;
 
   const scaleY =
-    overlay.height / sourceH;
+    overlay.height /
+    sourceHeight;
 
-  const found = {};
 
   markers.forEach(marker => {
 
-    found[marker.id] = marker;
+    const corners =
+      marker.corners;
 
-    const corners = marker.corners;
+
+    // Рамка
 
     ctx.beginPath();
 
-    corners.forEach((p, index) => {
 
-      const x = p.x * scaleX;
-      const y = p.y * scaleY;
+    corners.forEach(
+      (point, index) => {
 
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
+        const x =
+          point.x * scaleX;
+
+        const y =
+          point.y * scaleY;
+
+
+        if (index === 0) {
+
+          ctx.moveTo(
+            x,
+            y
+          );
+
+        } else {
+
+          ctx.lineTo(
+            x,
+            y
+          );
+
+        }
+
       }
-    });
+    );
+
 
     ctx.closePath();
 
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#00ff00";
+
+    ctx.lineWidth =
+      4;
+
+    ctx.strokeStyle =
+      "#00ff00";
+
     ctx.stroke();
 
-    // центр маркера
 
-    let cx = 0;
-    let cy = 0;
+    // Центр
 
-    corners.forEach(p => {
-      cx += p.x;
-      cy += p.y;
+    let centerX = 0;
+    let centerY = 0;
+
+
+    corners.forEach(point => {
+
+      centerX +=
+        point.x;
+
+      centerY +=
+        point.y;
+
     });
 
-    cx /= corners.length;
-    cy /= corners.length;
 
-    cx *= scaleX;
-    cy *= scaleY;
+    centerX /=
+      corners.length;
+
+    centerY /=
+      corners.length;
+
+
+    centerX *=
+      scaleX;
+
+    centerY *=
+      scaleY;
+
+
+    // Красная точка
 
     ctx.beginPath();
 
     ctx.arc(
-      cx,
-      cy,
+      centerX,
+      centerY,
       8,
       0,
       Math.PI * 2
     );
 
-    ctx.fillStyle = "#ff0000";
+    ctx.fillStyle =
+      "#ff0000";
+
     ctx.fill();
 
-    ctx.font = "bold 22px Arial";
-    ctx.fillStyle = "#ffffff";
+
+    // ID
+
+    ctx.font =
+      "bold 22px Arial";
+
+    ctx.fillStyle =
+      "#ffffff";
 
     ctx.fillText(
       "ID " + marker.id,
-      cx + 12,
-      cy
+      centerX + 12,
+      centerY
     );
+
   });
 
 
-  // статус
+  const requiredIds =
+    [0, 1, 2, 3];
 
-  const count = markers.filter(
-    m => REQUIRED_MARKERS.includes(m.id)
-  ).length;
+
+  const found =
+    markers.filter(
+      marker =>
+        requiredIds.includes(
+          marker.id
+        )
+    );
+
 
   markersEl.textContent =
     "Маркеры: " +
-    count +
-    " / 4" +
-    "    (" +
-    markers.map(m => m.id).join(", ") +
-    ")";
+    found.length +
+    " / 4";
 
 
-  if (count === 4) {
+  if (found.length === 4) {
 
     statusEl.textContent =
       "✓ Все 4 маркера найдены";
 
-  } else if (count > 0) {
+  } else if (found.length > 0) {
 
     statusEl.textContent =
-      "Найдено маркеров: " + count +
-      ". Наведи камеру на остальные.";
+      "Найдено: " +
+      found.length +
+      " из 4";
 
   } else {
 
     statusEl.textContent =
       "Ищу ArUco-маркеры...";
+
   }
+
 }
 
 
@@ -521,10 +778,15 @@ startBtn.addEventListener(
 
 
 // --------------------------------------------------
-// СТРАНИЦА ЗАПУЩЕНА
+// СТАРТ
 // --------------------------------------------------
 
 createMarkerSheet();
+
+resizeCanvas();
+
+
+// Проверяем HTTPS
 
 if (
   location.protocol !== "https:" &&
@@ -532,7 +794,8 @@ if (
 ) {
 
   statusEl.textContent =
-    "Открой сайт через HTTPS для доступа к камере.";
+    "Для камеры нужен HTTPS.";
+
 }
 
 </script>
