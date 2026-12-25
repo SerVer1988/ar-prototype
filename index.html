@@ -1274,7 +1274,6 @@ const holes = 260;
 const holeRadius = 0.438;
 
 let currentPoint = null;
-let nextPoint = null;
 
 for (let i = 0; i < holes; i++) {
   const angle = (Math.PI * 2 * i) / holes;
@@ -1284,16 +1283,6 @@ for (let i = 0; i < holes; i++) {
 
   const p = projectPoint(H, x, y);
 
-  // запоминаем текущий гвоздь
-  if (i === selectedHole - 1) {
-    currentPoint = p;
-  }
-
-  // запоминаем следующий гвоздь
-  if (i === selectedHole % holes) {
-    nextPoint = p;
-  }
-
   // гвоздь
   ctx.beginPath();
   ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
@@ -1302,6 +1291,8 @@ for (let i = 0; i < holes; i++) {
 
   // выбранный гвоздь
   if (i === selectedHole - 1) {
+    currentPoint = p;
+
     ctx.beginPath();
     ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fillStyle = "#ff0000";
@@ -1324,13 +1315,14 @@ for (let i = 0; i < holes; i++) {
   }
 }
 
-// линия к следующему гвоздю
-if (currentPoint && nextPoint) {
+// тестовая линия вправо
+if (currentPoint) {
   ctx.beginPath();
   ctx.moveTo(currentPoint.x, currentPoint.y);
-  ctx.lineTo(nextPoint.x, nextPoint.y);
+  ctx.lineTo(currentPoint.x + 30, currentPoint.y);
   ctx.strokeStyle = "#ff0000";
   ctx.lineWidth = 1;
   ctx.stroke();
 }
+
 } // drawAR
