@@ -825,33 +825,18 @@ function projectPoint(
 // ОТРИСОВКА AR
 // ═══════════════════════════════════════
 
-const points = [
+function drawAR(
+  markers,
+  sourceWidth,
+  sourceHeight
+) {
 
-  getMarkerCenter(
-    markerById[0],
-    scaleX,
-    scaleY
-  ),
-
-  getMarkerCenter(
-    markerById[1],
-    scaleX,
-    scaleY
-  ),
-
-  getMarkerCenter(
-    markerById[2],
-    scaleX,
-    scaleY
-  ),
-
-  getMarkerCenter(
-    markerById[3],
-    scaleX,
-    scaleY
-  )
-
-];
+  ctx.clearRect(
+    0,
+    0,
+    overlay.width,
+    overlay.height
+  );
 
 
   const scaleX =
@@ -1013,32 +998,31 @@ const points = [
 
     const points = [
 
-      getMarkerCenter(
-        markerById[0],
-        scaleX,
-        scaleY
-      ),
+  getMarkerCenter(
+    markerById[0],
+    scaleX,
+    scaleY
+  ),
 
-      getMarkerCenter(
-        markerById[1],
-        scaleX,
-        scaleY
-      ),
+  getMarkerCenter(
+    markerById[1],
+    scaleX,
+    scaleY
+  ),
 
-      getMarkerCenter(
-        markerById[2],
-        scaleX,
-        scaleY
-      ),
+  getMarkerCenter(
+    markerById[3],
+    scaleX,
+    scaleY
+  ),
 
-      getMarkerCenter(
-        markerById[3],
-        scaleX,
-        scaleY
-      )
+  getMarkerCenter(
+    markerById[2],
+    scaleX,
+    scaleY
+  )
 
-    ];
-
+];
 
     const stable =
       smoothPlane(points);
@@ -1258,7 +1242,7 @@ const points = [
     0,
     Math.PI * 2
   );
-
+drawAR(
 
   ctx.fillStyle =
     "#ff0000";
