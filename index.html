@@ -166,7 +166,11 @@ const markerSheet =
 
 const startBtn =
   document.getElementById("startBtn");
-const nextHoleBtn = document.getElementById("nextHoleBtn");
+
+const nextHoleBtn =
+  document.getElementById("nextHoleBtn");
+
+let selectedHole = 1;
 
 nextHoleBtn.addEventListener("click", () => {
   selectedHole++;
@@ -1269,7 +1273,7 @@ ctx.strokeStyle
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
 const holeRadius = 0.439;
-let selectedHole = 1;
+
   document.getElementById("nextHoleBtn").addEventListener("click", () => {
   selectedHole++;
 
