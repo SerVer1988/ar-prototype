@@ -1309,5 +1309,11 @@ ctx.fillText(
 );
   }
 }
+  if (nextPoint) {
+  ctx.beginPath();
+  ctx.arc(nextPoint.x, nextPoint.y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffff00";
+  ctx.fill();
+}
 } // drawAR
 </script>
