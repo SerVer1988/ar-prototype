@@ -1245,6 +1245,32 @@ ctx.strokeStyle
 const holes = 260;
 const holeRadius = 0.439;
 let selectedHole = 1;
+  const nextHoleBtn = document.createElement("button");
+
+nextHoleBtn.textContent = "Следующий гвоздь";
+
+nextHoleBtn.style.position = "fixed";
+nextHoleBtn.style.left = "50%";
+nextHoleBtn.style.bottom = "30px";
+nextHoleBtn.style.transform = "translateX(-50%)";
+nextHoleBtn.style.zIndex = "100";
+nextHoleBtn.style.padding = "12px 20px";
+nextHoleBtn.style.border = "none";
+nextHoleBtn.style.borderRadius = "10px";
+nextHoleBtn.style.background = "#ff1744";
+nextHoleBtn.style.color = "#fff";
+nextHoleBtn.style.fontSize = "16px";
+nextHoleBtn.style.fontWeight = "bold";
+
+document.body.appendChild(nextHoleBtn);
+
+nextHoleBtn.addEventListener("click", () => {
+  selectedHole++;
+
+  if (selectedHole > 260) {
+    selectedHole = 1;
+  }
+});
   document.getElementById("nextHoleBtn").addEventListener("click", () => {
   selectedHole++;
 
