@@ -32,13 +32,25 @@
       background: #000;
     }
 
-    #overlay {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+   #overlay {
+  pointer-events: none;
+}
+
+#nextHoleBtn {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: auto;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #ff1744;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
 
     #status {
       position: fixed;
@@ -99,6 +111,7 @@
       color: white;
       font-size: 18px;
       font-weight: bold;
+      
     }
  #nextHoleBtn {
   position: fixed;
@@ -113,6 +126,7 @@
   color: white;
   font-size: 16px;
   font-weight: bold;
+   pointer-events: auto;
 }
   </style>
 
