@@ -170,22 +170,16 @@ const startBtn =
 const nextHoleBtn =
   document.getElementById("nextHoleBtn");
 
-const threadPath = [
-  "D1",
-  "A20",
-  "C45",
-  "B12",
-  "D37"
-];
+let selectedHole = 1;
 
-let pathStep = 0;
 nextHoleBtn.addEventListener("click", () => {
-  pathStep++;
+  selectedHole++;
 
-  if (pathStep >= threadPath.length) {
-    pathStep = 0;
+  if (selectedHole > 260) {
+    selectedHole = 1;
   }
 });
+
 let stream = null;
 let detector = null;
 let running = false;
@@ -1279,7 +1273,7 @@ ctx.strokeStyle
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
 const holeRadius = 0.438;
-
+let selectedHole = 1;
 for (let i = 0; i < holes; i++) {
   const angle = (Math.PI * 2 * i) / holes;
 
