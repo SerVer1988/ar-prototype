@@ -46,13 +46,10 @@
       left: 15px;
       right: 15px;
       z-index: 10;
-
       padding: 10px 14px;
       border-radius: 10px;
-
       background: rgba(0,0,0,0.65);
       color: white;
-
       font-size: 16px;
       text-align: center;
     }
@@ -62,13 +59,10 @@
       top: 65px;
       left: 15px;
       z-index: 10;
-
       padding: 8px 12px;
       border-radius: 8px;
-
       background: rgba(0,0,0,0.6);
       color: white;
-
       font-size: 15px;
     }
 
@@ -77,14 +71,11 @@
       right: 10px;
       top: 10px;
       z-index: 20;
-
       width: 150px;
       padding: 8px;
-
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-
       background: rgba(255,255,255,0.92);
       border-radius: 10px;
     }
@@ -100,17 +91,12 @@
       left: 50%;
       bottom: 30px;
       transform: translateX(-50%);
-
       z-index: 30;
-
       padding: 14px 25px;
-
       border: none;
       border-radius: 12px;
-
       background: #2196f3;
       color: white;
-
       font-size: 18px;
       font-weight: bold;
     }
@@ -171,17 +157,24 @@ let running = false;
 
 
 // ═══════════════════════════════════════
-// СГЛАЖЕННЫЕ УГЛЫ ПЛОСКОСТИ
+// НАСТРОЙКИ СТАБИЛИЗАЦИИ
 // ═══════════════════════════════════════
+
+const SMOOTHING = 0.15;
+
+// Сколько кадров допускаем без полного
+// набора маркеров, прежде чем сбросить AR.
+
+const LOST_LIMIT = 12;
+
+let lostFrames = 0;
+
+
+// Последняя стабильная плоскость
 
 let smoothPoints = null;
 
-
-// Чем меньше число — тем плавнее,
-// но тем больше задержка.
-// 0.18 — хороший вариант для начала.
-
-const SMOOTHING = 0.18;
+let lastHomography = null;
 
 
 // ═══════════════════════════════════════
@@ -195,7 +188,6 @@ function createMarkerSheet() {
   const dictionary =
     new AR.Dictionary("ARUCO");
 
-
   [0,1,2,3].forEach(id => {
 
     const div =
@@ -207,10 +199,8 @@ function createMarkerSheet() {
       dictionary.generateSVG(id);
 
     markerSheet.appendChild(div);
-
   });
 }
-
 
 createMarkerSheet();
 
@@ -228,12 +218,10 @@ function resizeCanvas() {
     window.innerHeight;
 }
 
-
 window.addEventListener(
   "resize",
   resizeCanvas
 );
-
 
 resizeCanvas();
 
@@ -294,7 +282,6 @@ async function startCamera() {
         return;
       }
 
-
       video.onloadeddata = () => {
 
         video.onloadeddata = null;
@@ -310,7 +297,6 @@ async function startCamera() {
 
     statusEl.textContent =
       "Камера работает. Наведи её на маркеры.";
-
 
     startBtn.style.display =
       "none";
@@ -375,7 +361,6 @@ startBtn.addEventListener(
 const workCanvas =
   document.createElement("canvas");
 
-
 const workCtx =
   workCanvas.getContext(
     "2d",
@@ -418,7 +403,6 @@ function processFrame() {
     Math.round(
       videoWidth * scale
     );
-
 
   const height =
     Math.round(
@@ -518,7 +502,6 @@ function getMarkerCenter(
 
     y +=
       point.y * scaleY;
-
   });
 
 
@@ -529,71 +512,7 @@ function getMarkerCenter(
 
     y:
       y / marker.corners.length
-
   };
-}
-
-
-// ═══════════════════════════════════════
-// СОРТИРОВКА ЧЕТЫРЁХ ТОЧЕК
-// ═══════════════════════════════════════
-
-function orderPoints(points) {
-
-  const centerX =
-    points.reduce(
-      (sum, p) => sum + p.x,
-      0
-    ) / points.length;
-
-
-  const centerY =
-    points.reduce(
-      (sum, p) => sum + p.y,
-      0
-    ) / points.length;
-
-
-  const top =
-    points
-      .filter(
-        p => p.y < centerY
-      )
-      .sort(
-        (a,b) => a.x - b.x
-      );
-
-
-  const bottom =
-    points
-      .filter(
-        p => p.y >= centerY
-      )
-      .sort(
-        (a,b) => b.x - a.x
-      );
-
-
-  if (
-    top.length !== 2 ||
-    bottom.length !== 2
-  ) {
-
-    return null;
-  }
-
-
-  return [
-
-    top[0],
-
-    top[1],
-
-    bottom[0],
-
-    bottom[1]
-
-  ];
 }
 
 
@@ -633,7 +552,6 @@ function smoothPlane(points) {
         points[i].y -
         smoothPoints[i].y
       ) * SMOOTHING;
-
   }
 
 
@@ -776,11 +694,8 @@ function getHomography(points) {
   const source = [
 
     {x:0, y:0},
-
     {x:1, y:0},
-
     {x:1, y:1},
-
     {x:0, y:1}
 
   ];
@@ -822,7 +737,6 @@ function getHomography(points) {
 
     ]);
 
-
     b.push(x);
 
 
@@ -838,7 +752,6 @@ function getHomography(points) {
       -y * Y
 
     ]);
-
 
     b.push(y);
   }
@@ -873,10 +786,14 @@ function getHomography(points) {
 
 
 // ═══════════════════════════════════════
-// ПРЕОБРАЗОВАНИЕ ТОЧКИ
+// ПРОЕКЦИЯ ТОЧКИ
 // ═══════════════════════════════════════
 
-function projectPoint(H, x, y) {
+function projectPoint(
+  H,
+  x,
+  y
+) {
 
   const denominator =
     H.h31 * x +
@@ -932,121 +849,224 @@ function drawAR(
     sourceHeight;
 
 
-  const validMarkers =
-    markers.filter(marker =>
+  // ═══════════════════════════════════
+  // ПОЛУЧАЕМ ПО ОДНОМУ МАРКЕРУ
+  // КАЖДОГО ID
+  // ═══════════════════════════════════
+
+  const markerById = {};
+
+
+  markers.forEach(marker => {
+
+    if (
       [0,1,2,3].includes(marker.id)
-    );
+    ) {
+
+      markerById[marker.id] =
+        marker;
+    }
+  });
+
+
+  const foundIds =
+    Object.keys(markerById);
 
 
   markersEl.textContent =
     "Маркеры: " +
-    validMarkers.length +
+    foundIds.length +
     " / 4";
 
 
   // ═══════════════════════════════════
-  // РИСУЕМ МАРКЕРЫ
+  // РИСУЕМ НАЙДЕННЫЕ МАРКЕРЫ
   // ═══════════════════════════════════
 
-  validMarkers.forEach(marker => {
+  Object.values(markerById)
+    .forEach(marker => {
 
-    const corners =
-      marker.corners;
-
-
-    ctx.beginPath();
+      const corners =
+        marker.corners;
 
 
-    corners.forEach(
-      (point, index) => {
-
-        const x =
-          point.x * scaleX;
-
-        const y =
-          point.y * scaleY;
+      ctx.beginPath();
 
 
-        if (index === 0) {
+      corners.forEach(
+        (point, index) => {
 
-          ctx.moveTo(
-            x,
-            y
-          );
+          const x =
+            point.x * scaleX;
 
-        } else {
+          const y =
+            point.y * scaleY;
 
-          ctx.lineTo(
-            x,
-            y
-          );
+
+          if (index === 0) {
+
+            ctx.moveTo(
+              x,
+              y
+            );
+
+          } else {
+
+            ctx.lineTo(
+              x,
+              y
+            );
+          }
         }
-      }
-    );
-
-
-    ctx.closePath();
-
-
-    ctx.lineWidth = 3;
-
-    ctx.strokeStyle =
-      "#00ff00";
-
-    ctx.stroke();
-
-
-    const center =
-      getMarkerCenter(
-        marker,
-        scaleX,
-        scaleY
       );
 
 
-    ctx.beginPath();
-
-    ctx.arc(
-      center.x,
-      center.y,
-      6,
-      0,
-      Math.PI * 2
-    );
+      ctx.closePath();
 
 
-    ctx.fillStyle =
-      "#ff0000";
+      ctx.lineWidth = 3;
 
-    ctx.fill();
+      ctx.strokeStyle =
+        "#00ff00";
 
-
-    ctx.font =
-      "bold 20px Arial";
-
-    ctx.fillStyle =
-      "#ffffff";
+      ctx.stroke();
 
 
-    ctx.fillText(
-      "ID " + marker.id,
-      center.x + 10,
-      center.y
-    );
+      const center =
+        getMarkerCenter(
+          marker,
+          scaleX,
+          scaleY
+        );
 
-  });
+
+      ctx.beginPath();
+
+      ctx.arc(
+        center.x,
+        center.y,
+        6,
+        0,
+        Math.PI * 2
+      );
+
+
+      ctx.fillStyle =
+        "#ff0000";
+
+      ctx.fill();
+
+
+      ctx.font =
+        "bold 20px Arial";
+
+      ctx.fillStyle =
+        "#ffffff";
+
+
+      ctx.fillText(
+        "ID " + marker.id,
+        center.x + 10,
+        center.y
+      );
+
+    });
 
 
   // ═══════════════════════════════════
-  // НУЖНЫ 4 МАРКЕРА
+  // ВСЕ 4 НАЙДЕНЫ
   // ═══════════════════════════════════
 
   if (
-    validMarkers.length < 4
+    markerById[0] &&
+    markerById[1] &&
+    markerById[2] &&
+    markerById[3]
   ) {
 
+    lostFrames = 0;
+
+
+    // ID фиксированно задают углы:
+    //
+    // 0 ───── 1
+    // │       │
+    // 3 ───── 2
+    //
+    // Поэтому маркеры больше не
+    // сортируются каждый кадр.
+
+    const points = [
+
+      getMarkerCenter(
+        markerById[0],
+        scaleX,
+        scaleY
+      ),
+
+      getMarkerCenter(
+        markerById[1],
+        scaleX,
+        scaleY
+      ),
+
+      getMarkerCenter(
+        markerById[2],
+        scaleX,
+        scaleY
+      ),
+
+      getMarkerCenter(
+        markerById[3],
+        scaleX,
+        scaleY
+      )
+
+    ];
+
+
+    const stable =
+      smoothPlane(points);
+
+
+    const H =
+      getHomography(stable);
+
+
+    if (H) {
+
+      lastHomography =
+        H;
+    }
+
+
+  } else {
+
+    // Не сбрасываем плоскость сразу.
+    // Оставляем последнюю удачную.
+
+    lostFrames++;
+
+
     if (
-      validMarkers.length === 0
+      lostFrames > LOST_LIMIT
+    ) {
+
+      smoothPoints = null;
+
+      lastHomography = null;
+    }
+  }
+
+
+  // ═══════════════════════════════════
+  // ЕСЛИ НЕТ СТАБИЛЬНОЙ ПЛОСКОСТИ
+  // ═══════════════════════════════════
+
+  if (!lastHomography) {
+
+    if (
+      foundIds.length === 0
     ) {
 
       statusEl.textContent =
@@ -1056,67 +1076,20 @@ function drawAR(
 
       statusEl.textContent =
         "Найдено: " +
-        validMarkers.length +
+        foundIds.length +
         " из 4";
     }
 
-
-    // Не сбрасываем сглаживание
-    // сразу при кратковременной потере.
-
     return;
   }
 
 
   // ═══════════════════════════════════
-  // ПОЛУЧАЕМ ЦЕНТРЫ
-  // ═══════════════════════════════════
-
-  const points =
-    validMarkers.map(marker =>
-      getMarkerCenter(
-        marker,
-        scaleX,
-        scaleY
-      )
-    );
-
-
-  const ordered =
-    orderPoints(points);
-
-
-  if (!ordered) {
-    return;
-  }
-
-
-  // ═══════════════════════════════════
-  // СГЛАЖИВАЕМ
-  // ═══════════════════════════════════
-
-  const stable =
-    smoothPlane(ordered);
-
-
-  // ═══════════════════════════════════
-  // СТРОИМ HOMOGRAPHY
+  // РАБОЧАЯ ОБЛАСТЬ
   // ═══════════════════════════════════
 
   const H =
-    getHomography(stable);
-
-
-  if (!H) {
-    return;
-  }
-
-
-  // ═══════════════════════════════════
-  // ГОЛУБАЯ РАБОЧАЯ ПЛОСКОСТЬ
-  // ═══════════════════════════════════
-
-  ctx.beginPath();
+    lastHomography;
 
 
   const borderPoints = [
@@ -1130,6 +1103,9 @@ function drawAR(
     projectPoint(H, 0, 1)
 
   ];
+
+
+  ctx.beginPath();
 
 
   borderPoints.forEach(
@@ -1165,7 +1141,7 @@ function drawAR(
 
 
   // ═══════════════════════════════════
-  // КРАСНЫЙ КРУГ
+  // КРУГ
   // ═══════════════════════════════════
 
   const centerX = 0.5;
@@ -1231,7 +1207,6 @@ function drawAR(
           p.y
         );
       }
-
     }
   );
 
@@ -1248,7 +1223,7 @@ function drawAR(
 
 
   // ═══════════════════════════════════
-  // ЦЕНТРАЛЬНАЯ ТОЧКА
+  // ЦЕНТР
   // ═══════════════════════════════════
 
   const center =
@@ -1276,8 +1251,18 @@ function drawAR(
   ctx.fill();
 
 
-  statusEl.textContent =
-    "✓ Плоскость привязана";
+  if (
+    lostFrames === 0
+  ) {
+
+    statusEl.textContent =
+      "✓ Плоскость привязана";
+
+  } else {
+
+    statusEl.textContent =
+      "✓ Плоскость удерживается";
+  }
 }
 
 </script>
