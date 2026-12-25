@@ -171,7 +171,15 @@ const nextHoleBtn =
   document.getElementById("nextHoleBtn");
 
 let selectedHole = 1;
-const threadPath = [1, 85, 170, 205, 30];
+let pathStep = 0;
+
+const threadPath = [
+  1,
+  85,
+  170,
+  205,
+  30
+];
   
 nextHoleBtn.addEventListener("click", () => {
   selectedHole++;
