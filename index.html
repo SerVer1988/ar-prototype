@@ -998,31 +998,32 @@ function drawAR(
 
     const points = [
 
-  getMarkerCenter(
-    markerById[0],
-    scaleX,
-    scaleY
-  ),
+      getMarkerCenter(
+        markerById[0],
+        scaleX,
+        scaleY
+      ),
 
-  getMarkerCenter(
-    markerById[1],
-    scaleX,
-    scaleY
-  ),
+      getMarkerCenter(
+        markerById[1],
+        scaleX,
+        scaleY
+      ),
 
-  getMarkerCenter(
-    markerById[3],
-    scaleX,
-    scaleY
-  ),
+      getMarkerCenter(
+        markerById[2],
+        scaleX,
+        scaleY
+      ),
 
-  getMarkerCenter(
-    markerById[2],
-    scaleX,
-    scaleY
-  )
+      getMarkerCenter(
+        markerById[3],
+        scaleX,
+        scaleY
+      )
 
-];
+    ];
+
 
     const stable =
       smoothPlane(points);
@@ -1242,7 +1243,7 @@ function drawAR(
     0,
     Math.PI * 2
   );
-drawAR(
+
 
   ctx.fillStyle =
     "#ff0000";
