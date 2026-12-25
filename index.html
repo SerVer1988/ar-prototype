@@ -171,7 +171,8 @@ const nextHoleBtn =
   document.getElementById("nextHoleBtn");
 
 let selectedHole = 1;
-
+const threadPath = [1, 85, 170, 205, 30];
+  
 nextHoleBtn.addEventListener("click", () => {
   selectedHole++;
 
@@ -1283,9 +1284,15 @@ for (let i = 0; i < holes; i++) {
 
   const p = projectPoint(H, x, y);
 
-  if (i === selectedHole % holes) {
+ const pathIndex = threadPath.indexOf(selectedHole);
+
+if (
+  pathIndex !== -1 &&
+  i === threadPath[(pathIndex + 1) % threadPath.length] - 1
+) {
   nextPoint = p;
 }
+  
   // гвоздь
   ctx.beginPath();
   ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
