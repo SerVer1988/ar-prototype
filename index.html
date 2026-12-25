@@ -1295,7 +1295,10 @@ for (let i = 0; i < holes; i++) {
 
   const p = projectPoint(H, x, y);
 
- if (i === selectedHole % holes) {
+const nextHole =
+  threadPath[(pathStep + 1) % threadPath.length];
+
+if (i === nextHole - 1) {
   nextPoint = p;
 }
   
