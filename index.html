@@ -1345,7 +1345,10 @@ if (currentPoint && nextPoint) {
   const dy = nextPoint.y - currentPoint.y;
 
   const angle = Math.atan2(dy, dx);
-  const arrowSize = 6;
+  const arrowSize = 3;
+  const arrowGap = 3;
+const arrowX = nextPoint.x - arrowGap * Math.cos(angle);
+const arrowY = nextPoint.y - arrowGap * Math.sin(angle);
 
   // линия
   ctx.beginPath();
@@ -1357,14 +1360,14 @@ if (currentPoint && nextPoint) {
 
   // стрелка у жёлтого гвоздя
   ctx.beginPath();
-  ctx.moveTo(nextPoint.x, nextPoint.y);
+  ctx.moveTo(arrowX, arrowY);
 
   ctx.lineTo(
     nextPoint.x - arrowSize * Math.cos(angle - Math.PI / 6),
     nextPoint.y - arrowSize * Math.sin(angle - Math.PI / 6)
   );
 
-  ctx.moveTo(nextPoint.x, nextPoint.y);
+  ctx.moveTo(arrowX, arrowY);
 
   ctx.lineTo(
     nextPoint.x - arrowSize * Math.cos(angle + Math.PI / 6),
