@@ -166,7 +166,15 @@ const markerSheet =
 
 const startBtn =
   document.getElementById("startBtn");
+const nextHoleBtn = document.getElementById("nextHoleBtn");
 
+nextHoleBtn.addEventListener("click", () => {
+  selectedHole++;
+
+  if (selectedHole > 260) {
+    selectedHole = 1;
+  }
+});
 
 let stream = null;
 let detector = null;
