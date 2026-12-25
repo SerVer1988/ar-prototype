@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
@@ -45,10 +46,13 @@
       left: 15px;
       right: 15px;
       z-index: 10;
+
       padding: 10px 14px;
       border-radius: 10px;
+
       background: rgba(0,0,0,0.65);
       color: white;
+
       font-size: 16px;
       text-align: center;
     }
@@ -58,10 +62,13 @@
       top: 65px;
       left: 15px;
       z-index: 10;
+
       padding: 8px 12px;
       border-radius: 8px;
+
       background: rgba(0,0,0,0.6);
       color: white;
+
       font-size: 15px;
     }
 
@@ -70,11 +77,14 @@
       right: 10px;
       top: 10px;
       z-index: 20;
+
       width: 150px;
       padding: 8px;
+
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
+
       background: rgba(255,255,255,0.92);
       border-radius: 10px;
     }
@@ -90,12 +100,17 @@
       left: 50%;
       bottom: 30px;
       transform: translateX(-50%);
+
       z-index: 30;
+
       padding: 14px 25px;
+
       border: none;
       border-radius: 12px;
+
       background: #2196f3;
       color: white;
+
       font-size: 18px;
       font-weight: bold;
     }
@@ -125,16 +140,30 @@
   Запустить камеру
 </button>
 
+
 <script>
 
-const video = document.getElementById("camera");
-const overlay = document.getElementById("overlay");
-const ctx = overlay.getContext("2d");
+const video =
+  document.getElementById("camera");
 
-const statusEl = document.getElementById("status");
-const markersEl = document.getElementById("markers");
-const markerSheet = document.getElementById("markerSheet");
-const startBtn = document.getElementById("startBtn");
+const overlay =
+  document.getElementById("overlay");
+
+const ctx =
+  overlay.getContext("2d");
+
+const statusEl =
+  document.getElementById("status");
+
+const markersEl =
+  document.getElementById("markers");
+
+const markerSheet =
+  document.getElementById("markerSheet");
+
+const startBtn =
+  document.getElementById("startBtn");
+
 
 let stream = null;
 let detector = null;
@@ -142,7 +171,21 @@ let running = false;
 
 
 // ═══════════════════════════════════════
-// МАРКЕРЫ
+// СГЛАЖЕННЫЕ УГЛЫ ПЛОСКОСТИ
+// ═══════════════════════════════════════
+
+let smoothPoints = null;
+
+
+// Чем меньше число — тем плавнее,
+// но тем больше задержка.
+// 0.18 — хороший вариант для начала.
+
+const SMOOTHING = 0.18;
+
+
+// ═══════════════════════════════════════
+// СОЗДАНИЕ МАРКЕРОВ
 // ═══════════════════════════════════════
 
 function createMarkerSheet() {
@@ -152,7 +195,8 @@ function createMarkerSheet() {
   const dictionary =
     new AR.Dictionary("ARUCO");
 
-  [0, 1, 2, 3].forEach(id => {
+
+  [0,1,2,3].forEach(id => {
 
     const div =
       document.createElement("div");
@@ -163,8 +207,10 @@ function createMarkerSheet() {
       dictionary.generateSVG(id);
 
     markerSheet.appendChild(div);
+
   });
 }
+
 
 createMarkerSheet();
 
@@ -182,10 +228,12 @@ function resizeCanvas() {
     window.innerHeight;
 }
 
+
 window.addEventListener(
   "resize",
   resizeCanvas
 );
+
 
 resizeCanvas();
 
@@ -201,6 +249,7 @@ async function startCamera() {
     statusEl.textContent =
       "Запрашиваю камеру...";
 
+
     if (stream) {
 
       stream.getTracks().forEach(
@@ -210,10 +259,12 @@ async function startCamera() {
       stream = null;
     }
 
+
     stream =
       await navigator.mediaDevices.getUserMedia({
 
         video: {
+
           facingMode: {
             ideal: "environment"
           },
@@ -243,6 +294,7 @@ async function startCamera() {
         return;
       }
 
+
       video.onloadeddata = () => {
 
         video.onloadeddata = null;
@@ -258,6 +310,7 @@ async function startCamera() {
 
     statusEl.textContent =
       "Камера работает. Наведи её на маркеры.";
+
 
     startBtn.style.display =
       "none";
@@ -278,7 +331,7 @@ async function startCamera() {
       );
 
       statusEl.textContent =
-        "Камера работает, но AR-библиотека не запустилась: " +
+        "Ошибка запуска AR: " +
         error.message;
 
       return;
@@ -322,6 +375,7 @@ startBtn.addEventListener(
 const workCanvas =
   document.createElement("canvas");
 
+
 const workCtx =
   workCanvas.getContext(
     "2d",
@@ -364,6 +418,7 @@ function processFrame() {
     Math.round(
       videoWidth * scale
     );
+
 
   const height =
     Math.round(
@@ -429,7 +484,7 @@ function processFrame() {
   }
 
 
-  drawMarkers(
+  drawAR(
     markers,
     width,
     height
@@ -463,6 +518,7 @@ function getMarkerCenter(
 
     y +=
       point.y * scaleY;
+
   });
 
 
@@ -473,18 +529,13 @@ function getMarkerCenter(
 
     y:
       y / marker.corners.length
+
   };
 }
 
 
 // ═══════════════════════════════════════
-// СОРТИРОВКА 4 ТОЧЕК
-//
-// Получаем:
-// 0 = верхняя левая
-// 1 = верхняя правая
-// 2 = нижняя правая
-// 3 = нижняя левая
+// СОРТИРОВКА ЧЕТЫРЁХ ТОЧЕК
 // ═══════════════════════════════════════
 
 function orderPoints(points) {
@@ -505,30 +556,359 @@ function orderPoints(points) {
 
   const top =
     points
-      .filter(p => p.y < centerY)
-      .sort((a, b) => a.x - b.x);
+      .filter(
+        p => p.y < centerY
+      )
+      .sort(
+        (a,b) => a.x - b.x
+      );
 
 
   const bottom =
     points
-      .filter(p => p.y >= centerY)
-      .sort((a, b) => b.x - a.x);
+      .filter(
+        p => p.y >= centerY
+      )
+      .sort(
+        (a,b) => b.x - a.x
+      );
+
+
+  if (
+    top.length !== 2 ||
+    bottom.length !== 2
+  ) {
+
+    return null;
+  }
 
 
   return [
+
     top[0],
+
     top[1],
+
     bottom[0],
+
     bottom[1]
+
   ];
 }
 
 
 // ═══════════════════════════════════════
-// ОТРИСОВКА
+// СГЛАЖИВАНИЕ
 // ═══════════════════════════════════════
 
-function drawMarkers(
+function smoothPlane(points) {
+
+  if (!smoothPoints) {
+
+    smoothPoints =
+      points.map(p => ({
+        x: p.x,
+        y: p.y
+      }));
+
+    return smoothPoints;
+  }
+
+
+  for (
+    let i = 0;
+    i < 4;
+    i++
+  ) {
+
+    smoothPoints[i].x +=
+      (
+        points[i].x -
+        smoothPoints[i].x
+      ) * SMOOTHING;
+
+
+    smoothPoints[i].y +=
+      (
+        points[i].y -
+        smoothPoints[i].y
+      ) * SMOOTHING;
+
+  }
+
+
+  return smoothPoints;
+}
+
+
+// ═══════════════════════════════════════
+// РЕШЕНИЕ ЛИНЕЙНОЙ СИСТЕМЫ
+// ═══════════════════════════════════════
+
+function solveMatrix(A, b) {
+
+  const n = b.length;
+
+
+  for (
+    let i = 0;
+    i < n;
+    i++
+  ) {
+
+    let maxRow = i;
+
+
+    for (
+      let k = i + 1;
+      k < n;
+      k++
+    ) {
+
+      if (
+        Math.abs(A[k][i]) >
+        Math.abs(A[maxRow][i])
+      ) {
+
+        maxRow = k;
+      }
+    }
+
+
+    [
+      A[i],
+      A[maxRow]
+    ] = [
+      A[maxRow],
+      A[i]
+    ];
+
+
+    [
+      b[i],
+      b[maxRow]
+    ] = [
+      b[maxRow],
+      b[i]
+    ];
+
+
+    const pivot =
+      A[i][i];
+
+
+    if (
+      Math.abs(pivot) <
+      0.000000001
+    ) {
+
+      return null;
+    }
+
+
+    for (
+      let k = i + 1;
+      k < n;
+      k++
+    ) {
+
+      const factor =
+        A[k][i] / pivot;
+
+
+      for (
+        let j = i;
+        j < n;
+        j++
+      ) {
+
+        A[k][j] -=
+          factor * A[i][j];
+      }
+
+
+      b[k] -=
+        factor * b[i];
+    }
+  }
+
+
+  const x =
+    new Array(n).fill(0);
+
+
+  for (
+    let i = n - 1;
+    i >= 0;
+    i--
+  ) {
+
+    let sum =
+      b[i];
+
+
+    for (
+      let j = i + 1;
+      j < n;
+      j++
+    ) {
+
+      sum -=
+        A[i][j] * x[j];
+    }
+
+
+    x[i] =
+      sum / A[i][i];
+  }
+
+
+  return x;
+}
+
+
+// ═══════════════════════════════════════
+// HOMOGRAPHY
+// ═══════════════════════════════════════
+
+function getHomography(points) {
+
+  const source = [
+
+    {x:0, y:0},
+
+    {x:1, y:0},
+
+    {x:1, y:1},
+
+    {x:0, y:1}
+
+  ];
+
+
+  const A = [];
+  const b = [];
+
+
+  for (
+    let i = 0;
+    i < 4;
+    i++
+  ) {
+
+    const X =
+      source[i].x;
+
+    const Y =
+      source[i].y;
+
+    const x =
+      points[i].x;
+
+    const y =
+      points[i].y;
+
+
+    A.push([
+
+      X,
+      Y,
+      1,
+      0,
+      0,
+      0,
+      -x * X,
+      -x * Y
+
+    ]);
+
+
+    b.push(x);
+
+
+    A.push([
+
+      0,
+      0,
+      0,
+      X,
+      Y,
+      1,
+      -y * X,
+      -y * Y
+
+    ]);
+
+
+    b.push(y);
+  }
+
+
+  const h =
+    solveMatrix(A, b);
+
+
+  if (!h) {
+    return null;
+  }
+
+
+  return {
+
+    h11: h[0],
+    h12: h[1],
+    h13: h[2],
+
+    h21: h[3],
+    h22: h[4],
+    h23: h[5],
+
+    h31: h[6],
+    h32: h[7],
+
+    h33: 1
+
+  };
+}
+
+
+// ═══════════════════════════════════════
+// ПРЕОБРАЗОВАНИЕ ТОЧКИ
+// ═══════════════════════════════════════
+
+function projectPoint(H, x, y) {
+
+  const denominator =
+    H.h31 * x +
+    H.h32 * y +
+    H.h33;
+
+
+  return {
+
+    x:
+      (
+        H.h11 * x +
+        H.h12 * y +
+        H.h13
+      ) / denominator,
+
+    y:
+      (
+        H.h21 * x +
+        H.h22 * y +
+        H.h23
+      ) / denominator
+
+  };
+}
+
+
+// ═══════════════════════════════════════
+// ОТРИСОВКА AR
+// ═══════════════════════════════════════
+
+function drawAR(
   markers,
   sourceWidth,
   sourceHeight
@@ -546,6 +926,7 @@ function drawMarkers(
     overlay.width /
     sourceWidth;
 
+
   const scaleY =
     overlay.height /
     sourceHeight;
@@ -557,19 +938,15 @@ function drawMarkers(
     );
 
 
-  const count =
-    validMarkers.length;
-
-
   markersEl.textContent =
     "Маркеры: " +
-    count +
+    validMarkers.length +
     " / 4";
 
 
-  // ─────────────────────────────────────
-  // РИСУЕМ САМИ МАРКЕРЫ
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+  // РИСУЕМ МАРКЕРЫ
+  // ═══════════════════════════════════
 
   validMarkers.forEach(marker => {
 
@@ -611,7 +988,7 @@ function drawMarkers(
     ctx.closePath();
 
 
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
 
     ctx.strokeStyle =
       "#00ff00";
@@ -632,7 +1009,7 @@ function drawMarkers(
     ctx.arc(
       center.x,
       center.y,
-      8,
+      6,
       0,
       Math.PI * 2
     );
@@ -645,7 +1022,7 @@ function drawMarkers(
 
 
     ctx.font =
-      "bold 22px Arial";
+      "bold 20px Arial";
 
     ctx.fillStyle =
       "#ffffff";
@@ -653,202 +1030,213 @@ function drawMarkers(
 
     ctx.fillText(
       "ID " + marker.id,
-      center.x + 12,
+      center.x + 10,
       center.y
     );
 
   });
 
 
-  // ─────────────────────────────────────
-  // ЖДЁМ 4 МАРКЕРА
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+  // НУЖНЫ 4 МАРКЕРА
+  // ═══════════════════════════════════
 
-  if (count < 4) {
+  if (
+    validMarkers.length < 4
+  ) {
 
-    if (count > 0) {
+    if (
+      validMarkers.length === 0
+    ) {
 
       statusEl.textContent =
-        "Найдено: " +
-        count +
-        " из 4";
+        "Ищу ArUco-маркеры...";
 
     } else {
 
       statusEl.textContent =
-        "Ищу ArUco-маркеры...";
+        "Найдено: " +
+        validMarkers.length +
+        " из 4";
     }
+
+
+    // Не сбрасываем сглаживание
+    // сразу при кратковременной потере.
 
     return;
   }
 
 
-  // ─────────────────────────────────────
-  // ЦЕНТРЫ
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+  // ПОЛУЧАЕМ ЦЕНТРЫ
+  // ═══════════════════════════════════
 
   const points =
-    validMarkers.map(marker => {
+    validMarkers.map(marker =>
+      getMarkerCenter(
+        marker,
+        scaleX,
+        scaleY
+      )
+    );
 
-      const p =
-        getMarkerCenter(
-          marker,
-          scaleX,
-          scaleY
-        );
-
-      return {
-        x: p.x,
-        y: p.y
-      };
-    });
-
-
-  // ─────────────────────────────────────
-  // ПРАВИЛЬНЫЙ ПОРЯДОК
-  // ─────────────────────────────────────
 
   const ordered =
     orderPoints(points);
 
 
-  const p0 = ordered[0];
-  const p1 = ordered[1];
-  const p2 = ordered[2];
-  const p3 = ordered[3];
-
-
-  // Проверка
-  if (
-    !p0 ||
-    !p1 ||
-    !p2 ||
-    !p3
-  ) {
+  if (!ordered) {
     return;
   }
 
 
-  // ─────────────────────────────────────
-  // РАБОЧАЯ ОБЛАСТЬ
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+  // СГЛАЖИВАЕМ
+  // ═══════════════════════════════════
+
+  const stable =
+    smoothPlane(ordered);
+
+
+  // ═══════════════════════════════════
+  // СТРОИМ HOMOGRAPHY
+  // ═══════════════════════════════════
+
+  const H =
+    getHomography(stable);
+
+
+  if (!H) {
+    return;
+  }
+
+
+  // ═══════════════════════════════════
+  // ГОЛУБАЯ РАБОЧАЯ ПЛОСКОСТЬ
+  // ═══════════════════════════════════
 
   ctx.beginPath();
 
-  ctx.moveTo(
-    p0.x,
-    p0.y
+
+  const borderPoints = [
+
+    projectPoint(H, 0, 0),
+
+    projectPoint(H, 1, 0),
+
+    projectPoint(H, 1, 1),
+
+    projectPoint(H, 0, 1)
+
+  ];
+
+
+  borderPoints.forEach(
+    (p, index) => {
+
+      if (index === 0) {
+
+        ctx.moveTo(
+          p.x,
+          p.y
+        );
+
+      } else {
+
+        ctx.lineTo(
+          p.x,
+          p.y
+        );
+      }
+    }
   );
 
-  ctx.lineTo(
-    p1.x,
-    p1.y
-  );
-
-  ctx.lineTo(
-    p2.x,
-    p2.y
-  );
-
-  ctx.lineTo(
-    p3.x,
-    p3.y
-  );
 
   ctx.closePath();
 
 
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3;
 
   ctx.strokeStyle =
-    "rgba(0,255,255,0.95)";
+    "rgba(0,255,255,0.9)";
 
   ctx.stroke();
 
 
-  // ─────────────────────────────────────
-  // ЦЕНТР
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+  // КРАСНЫЙ КРУГ
+  // ═══════════════════════════════════
 
-  const cx =
-    (
-      p0.x +
-      p1.x +
-      p2.x +
-      p3.x
-    ) / 4;
+  const centerX = 0.5;
+  const centerY = 0.5;
+
+  const radius = 0.35;
 
 
-  const cy =
-    (
-      p0.y +
-      p1.y +
-      p2.y +
-      p3.y
-    ) / 4;
+  const circlePoints = [];
 
 
-  // ─────────────────────────────────────
-  // РАЗМЕР КРУГА
-  // ─────────────────────────────────────
+  for (
+    let i = 0;
+    i <= 96;
+    i++
+  ) {
 
-  const topWidth =
-    Math.hypot(
-      p1.x - p0.x,
-      p1.y - p0.y
+    const angle =
+      (
+        Math.PI * 2 * i
+      ) / 96;
+
+
+    const x =
+      centerX +
+      Math.cos(angle) *
+      radius;
+
+
+    const y =
+      centerY +
+      Math.sin(angle) *
+      radius;
+
+
+    circlePoints.push(
+      projectPoint(
+        H,
+        x,
+        y
+      )
     );
+  }
 
-
-  const bottomWidth =
-    Math.hypot(
-      p2.x - p3.x,
-      p2.y - p3.y
-    );
-
-
-  const leftHeight =
-    Math.hypot(
-      p3.x - p0.x,
-      p3.y - p0.y
-    );
-
-
-  const rightHeight =
-    Math.hypot(
-      p2.x - p1.x,
-      p2.y - p1.y
-    );
-
-
-  const circleWidth =
-    (
-      topWidth +
-      bottomWidth
-    ) / 2;
-
-
-  const circleHeight =
-    (
-      leftHeight +
-      rightHeight
-    ) / 2;
-
-
-  // ─────────────────────────────────────
-  // КРАСНЫЙ ОВАЛ
-  // ─────────────────────────────────────
 
   ctx.beginPath();
 
-  ctx.ellipse(
-    cx,
-    cy,
-    circleWidth * 0.38,
-    circleHeight * 0.38,
-    0,
-    0,
-    Math.PI * 2
+
+  circlePoints.forEach(
+    (p, index) => {
+
+      if (index === 0) {
+
+        ctx.moveTo(
+          p.x,
+          p.y
+        );
+
+      } else {
+
+        ctx.lineTo(
+          p.x,
+          p.y
+        );
+      }
+
+    }
   );
+
+
+  ctx.closePath();
 
 
   ctx.lineWidth = 5;
@@ -859,15 +1247,23 @@ function drawMarkers(
   ctx.stroke();
 
 
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
   // ЦЕНТРАЛЬНАЯ ТОЧКА
-  // ─────────────────────────────────────
+  // ═══════════════════════════════════
+
+  const center =
+    projectPoint(
+      H,
+      centerX,
+      centerY
+    );
+
 
   ctx.beginPath();
 
   ctx.arc(
-    cx,
-    cy,
+    center.x,
+    center.y,
     7,
     0,
     Math.PI * 2
@@ -881,7 +1277,7 @@ function drawMarkers(
 
 
   statusEl.textContent =
-    "✓ Рабочая область определена";
+    "✓ Плоскость привязана";
 }
 
 </script>
