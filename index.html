@@ -182,12 +182,15 @@ const threadPath = [
 ];
   
 nextHoleBtn.addEventListener("click", () => {
-  selectedHole++;
+  pathStep++;
 
-  if (selectedHole > 260) {
-    selectedHole = 1;
+  if (pathStep >= threadPath.length) {
+    pathStep = 0;
   }
+
+  selectedHole = threadPath[pathStep];
 });
+  
 let stream = null;
 let detector = null;
 let running = false;
