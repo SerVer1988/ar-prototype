@@ -1295,7 +1295,15 @@ for (let i = 0; i < holes; i++) {
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
-    ctx.fillText(selectedHole, p.x, p.y - 8);
+    const sectorNames = ["D", "C", "A", "B"];
+const sector = Math.floor(i / 65);
+const number = (i % 65) + 1;
+
+ctx.fillText(
+  sectorNames[sector] + number,
+  p.x,
+  p.y - 8
+);
   }
 }
 } // drawAR
