@@ -1,0 +1,14 @@
+#nextHoleBtn {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #ff1744;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
