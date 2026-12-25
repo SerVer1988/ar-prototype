@@ -1300,6 +1300,21 @@ const nextHole =
 
 if (i === nextHole - 1) {
   nextPoint = p;
+
+  ctx.font = "bold 16px Arial";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+
+  const sectorNames = ["D", "C", "A", "B"];
+  const sector = Math.floor(i / 65);
+  const number = (i % 65) + 1;
+
+  ctx.fillText(
+    sectorNames[sector] + number,
+    p.x,
+    p.y - 8
+  );
 }
   
   // гвоздь
@@ -1317,19 +1332,6 @@ if (i === nextHole - 1) {
     ctx.fillStyle = "#ff0000";
     ctx.fill();
 
-    ctx.font = "bold 16px Arial";
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    const sectorNames = ["D", "C", "A", "B"];
-const sector = Math.floor(i / 65);
-const number = (i % 65) + 1;
-
-ctx.fillText(
-  sectorNames[sector] + number,
-  p.x,
-  p.y - 8
-);
   }
 }
   if (nextPoint) {
@@ -1338,12 +1340,39 @@ ctx.fillText(
   ctx.fillStyle = "#ffff00";
   ctx.fill();
 }
-  if (currentPoint && nextPoint) {
+if (currentPoint && nextPoint) {
+  const dx = nextPoint.x - currentPoint.x;
+  const dy = nextPoint.y - currentPoint.y;
+
+  const angle = Math.atan2(dy, dx);
+  const arrowSize = 6;
+
+  // линия
   ctx.beginPath();
   ctx.moveTo(currentPoint.x, currentPoint.y);
   ctx.lineTo(nextPoint.x, nextPoint.y);
   ctx.strokeStyle = "#ff0000";
   ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // стрелка у жёлтого гвоздя
+  ctx.beginPath();
+  ctx.moveTo(nextPoint.x, nextPoint.y);
+
+  ctx.lineTo(
+    nextPoint.x - arrowSize * Math.cos(angle - Math.PI / 6),
+    nextPoint.y - arrowSize * Math.sin(angle - Math.PI / 6)
+  );
+
+  ctx.moveTo(nextPoint.x, nextPoint.y);
+
+  ctx.lineTo(
+    nextPoint.x - arrowSize * Math.cos(angle + Math.PI / 6),
+    nextPoint.y - arrowSize * Math.sin(angle + Math.PI / 6)
+  );
+
+  ctx.strokeStyle = "#ff0000";
+  ctx.lineWidth = 2;
   ctx.stroke();
 }
 } // drawAR
