@@ -1243,7 +1243,7 @@ ctx.strokeStyle
   }
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
-const holeRadius = 0.50;
+const holeRadius = 0.44;
 const selectedHole = 1;
 
 for (let i = 0; i < holes; i++) {
@@ -1256,14 +1256,14 @@ for (let i = 0; i < holes; i++) {
 
   // гвоздь
   ctx.beginPath();
-  ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
   ctx.fillStyle = "#00ff00";
   ctx.fill();
 
   // выбранный гвоздь
   if (i === selectedHole - 1) {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fillStyle = "#ff0000";
     ctx.fill();
 
