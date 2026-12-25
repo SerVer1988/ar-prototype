@@ -1294,6 +1294,8 @@ for (let i = 0; i < holes; i++) {
 
   // выбранный гвоздь
   if (i === selectedHole - 1) {
+    currentPoint = p;
+    
     ctx.beginPath();
     ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fillStyle = "#ff0000";
