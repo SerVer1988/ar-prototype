@@ -825,18 +825,33 @@ function projectPoint(
 // ОТРИСОВКА AR
 // ═══════════════════════════════════════
 
-function drawAR(
-  markers,
-  sourceWidth,
-  sourceHeight
-) {
+const points = [
 
-  ctx.clearRect(
-    0,
-    0,
-    overlay.width,
-    overlay.height
-  );
+  getMarkerCenter(
+    markerById[0],
+    scaleX,
+    scaleY
+  ),
+
+  getMarkerCenter(
+    markerById[1],
+    scaleX,
+    scaleY
+  ),
+
+  getMarkerCenter(
+    markerById[2],
+    scaleX,
+    scaleY
+  ),
+
+  getMarkerCenter(
+    markerById[3],
+    scaleX,
+    scaleY
+  )
+
+];
 
 
   const scaleX =
