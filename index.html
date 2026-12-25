@@ -1114,23 +1114,7 @@ function drawAR(
 
   ctx.strokeStyle =
     "rgba(0,255,255,0.9)";
-// ===== СЕТКА ОТВЕРСТИЙ =====
-const holes = 48;
-const holeRadius = 0.35;
 
-for (let i = 0; i < holes; i++) {
-  const angle = (Math.PI * 2 * i) / holes;
-
-  const x = centerX + Math.cos(angle) * holeRadius;
-  const y = centerY + Math.sin(angle) * holeRadius;
-
-  const p = projectPoint(H, x, y);
-
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-  ctx.fillStyle = "#00ff00";
-  ctx.fill();
-}
   ctx.stroke();
 
 
@@ -1204,7 +1188,7 @@ for (let i = 0; i < holes; i++) {
     }
   );
 
-
+ctx.strokeStyle
   ctx.closePath();
 
 
@@ -1258,7 +1242,23 @@ for (let i = 0; i < holes; i++) {
       "✓ Плоскость удерживается";
   }
 }
+// ===== ТЕСТОВЫЕ ТОЧКИ =====
+const holes = 48;
+const holeRadius = 0.42;
 
+for (let i = 0; i < holes; i++) {
+  const angle = (Math.PI * 2 * i) / holes;
+
+  const x = centerX + Math.cos(angle) * holeRadius;
+  const y = centerY + Math.sin(angle) * holeRadius;
+
+  const p = projectPoint(H, x, y);
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#00ff00";
+  ctx.fill();
+}
 </script>
 
 </body>
