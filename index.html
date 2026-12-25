@@ -997,33 +997,11 @@ function drawAR(
     // сортируются каждый кадр.
 
     const points = [
-
-      getMarkerCenter(
-        markerById[0],
-        scaleX,
-        scaleY
-      ),
-
-      getMarkerCenter(
-        markerById[1],
-        scaleX,
-        scaleY
-      ),
-
-      getMarkerCenter(
-        markerById[2],
-        scaleX,
-        scaleY
-      ),
-
-      getMarkerCenter(
-        markerById[3],
-        scaleX,
-        scaleY
-      )
-
-    ];
-
+  getMarkerCenter(markerById[0],scaleX,scaleY), // A — верхний левый
+  getMarkerCenter(markerById[1],scaleX,scaleY), // B — верхний правый
+  getMarkerCenter(markerById[3],scaleX,scaleY), // C — нижний правый
+  getMarkerCenter(markerById[2],scaleX,scaleY)  // D — нижний левый
+];
 
     const stable =
       smoothPlane(points);
