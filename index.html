@@ -1287,8 +1287,15 @@ for (let i = 0; i < holes; i++) {
   ctx.fillStyle = "#00ff00";
   ctx.fill();
 
-  // выбранный гвоздь
-  if (i === selectedHole - 1) {
+// выбранный гвоздь
+if (i === selectedHole - 1) {
+  // здесь твой существующий код
+}
+
+// следующий гвоздь
+if (i === selectedHole % holes) {
+  nextPoint = p;
+}
     ctx.beginPath();
     ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
     ctx.fillStyle = "#ff0000";
