@@ -1243,7 +1243,7 @@ ctx.strokeStyle
   }
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
-const holeRadius = 0.44;
+const holeRadius = 0.50;
 
 for (let i = 0; i < holes; i++) {
   const angle = (Math.PI * 2 * i) / holes;
@@ -1253,10 +1253,18 @@ for (let i = 0; i < holes; i++) {
 
   const p = projectPoint(H, x, y);
 
+  // гвоздь
   ctx.beginPath();
-  ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
   ctx.fillStyle = "#00ff00";
   ctx.fill();
+
+  // номер
+  ctx.font = "8px Arial";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(i + 1, p.x, p.y - 7);
 }
   }
 </script>
