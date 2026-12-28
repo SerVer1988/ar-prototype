@@ -1308,6 +1308,57 @@ window.innerPoints.forEach((point) => {
 ctx.fillStyle = "#00ff00";
   ctx.fill();
 });
+  // ===== ПЕРЕХОД МЕЖДУ ВНУТРЕННИМИ ТОЧКАМИ =====
+
+const innerCurrentIndex = pathStep % window.innerPoints.length;
+const innerNextIndex =
+  (innerCurrentIndex + 1) % window.innerPoints.length;
+
+const innerCurrent =
+  projectPoint(
+    H,
+    window.innerPoints[innerCurrentIndex].x,
+    window.innerPoints[innerCurrentIndex].y
+  );
+
+const innerNext =
+  projectPoint(
+    H,
+    window.innerPoints[innerNextIndex].x,
+    window.innerPoints[innerNextIndex].y
+  );
+
+// текущая точка
+ctx.beginPath();
+ctx.arc(
+  innerCurrent.x,
+  innerCurrent.y,
+  3,
+  0,
+  Math.PI * 2
+);
+ctx.fillStyle = "#ff0000";
+ctx.fill();
+
+// следующая точка
+ctx.beginPath();
+ctx.arc(
+  innerNext.x,
+  innerNext.y,
+  3,
+  0,
+  Math.PI * 2
+);
+ctx.fillStyle = "#ffff00";
+ctx.fill();
+
+// линия
+ctx.beginPath();
+ctx.moveTo(innerCurrent.x, innerCurrent.y);
+ctx.lineTo(innerNext.x, innerNext.y);
+ctx.strokeStyle = "#ff0000";
+ctx.lineWidth = 1;
+ctx.stroke();
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
 const holeRadius = 0.438;
