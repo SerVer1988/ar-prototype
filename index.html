@@ -1289,7 +1289,7 @@ ctx.strokeStyle = "rgba(0,0,0,0.7)";
   }
 // ===== ВНУТРЕННИЕ ТОЧКИ =====
 
-if (!window.innerPoints) {
+if (!window.innerPoints || window.innerPoints.length === 0) {
 
   window.innerPoints = [];
 
