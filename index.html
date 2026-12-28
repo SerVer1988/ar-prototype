@@ -1462,9 +1462,66 @@ ctx.lineTo(
   tipY - arrowSize * Math.sin(angle + Math.PI / 6)
 );
 
-ctx.strokeStyle = "#ff0000";
-ctx.lineWidth = 2;
-ctx.stroke();
+  ctx.strokeStyle = "#ff0000";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
+
+
+// ===== ЦЕНТРАЛЬНЫЙ ОБЪЕКТИВ =====
+
+const fixedCenterX = ctx.canvas.width / 2;
+const fixedCenterY = ctx.canvas.height / 2;
+
+const fixedRadius =
+  Math.min(
+    ctx.canvas.width,
+    ctx.canvas.height
+  ) * 0.45;
+
+// затемняем экран
+ctx.fillStyle = "rgba(0,0,0,0.55)";
+ctx.fillRect(
+  0,
+  0,
+  ctx.canvas.width,
+  ctx.canvas.height
+);
+
+// делаем круг прозрачным
+ctx.globalCompositeOperation =
+  "destination-out";
+
+ctx.beginPath();
+
+ctx.arc(
+  fixedCenterX,
+  fixedCenterY,
+  fixedRadius,
+  0,
+  Math.PI * 2
+);
+
+ctx.fill();
+
+// возвращаем обычный режим
+ctx.globalCompositeOperation =
+  "source-over";
+
+// контур объектива
+ctx.beginPath();
+
+ctx.arc(
+  fixedCenterX,
+  fixedCenterY,
+  fixedRadius,
+  0,
+  Math.PI * 2
+);
+
+ctx.lineWidth = 2;
+ctx.strokeStyle = "rgba(0,0,0,0.8)";
+ctx.stroke();
+
 } // drawAR
 </script>
