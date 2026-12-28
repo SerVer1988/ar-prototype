@@ -1281,6 +1281,24 @@ ctx.strokeStyle
     statusEl.textContent =
       "✓ Плоскость удерживается";
   }
+  // ===== ВНУТРЕННИЕ ТОЧКИ =====
+
+if (!window.innerPoints) {
+  window.innerPoints = [];
+
+  const count = 30;
+  const radius = 0.40;
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.sqrt(Math.random()) * radius;
+
+    window.innerPoints.push({
+      x: centerX + Math.cos(angle) * distance,
+      y: centerY + Math.sin(angle) * distance
+    });
+  }
+}
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
 const holeRadius = 0.438;
