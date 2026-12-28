@@ -237,20 +237,30 @@ function createMarkerSheet() {
   const dictionary =
     new AR.Dictionary("ARUCO");
 
-  [0,1,2,3].forEach(id => {
+ const markerNames = ["A", "B", "C", "D"];
 
-    const div =
-      document.createElement("div");
+[0, 1, 2, 3].forEach(id => {
+  const div = document.createElement("div");
+  div.className = "marker";
 
-    div.className = "marker";
+  div.innerHTML = `
+    <div style="position:relative; display:inline-block;">
+      ${dictionary.generateSVG(id)}
+      <div style="
+        position:absolute;
+        left:50%;
+        bottom:-28px;
+        transform:translateX(-50%);
+        font:bold 24px Arial;
+        color:#000;
+      ">
+        ${markerNames[id]}
+      </div>
+    </div>
+  `;
 
-    div.innerHTML =
-      dictionary.generateSVG(id);
-
-    markerSheet.appendChild(div);
-  });
-}
-
+  markerSheet.appendChild(div);
+});
 createMarkerSheet();
 
 
@@ -1050,11 +1060,11 @@ function drawAR(
     // Поэтому маркеры больше не
     // сортируются каждый кадр.
 
-    const points = [
-  getMarkerCenter(markerById[0],scaleX,scaleY), // A — верхний левый
-  getMarkerCenter(markerById[1],scaleX,scaleY), // B — верхний правый
-  getMarkerCenter(markerById[3],scaleX,scaleY), // C — нижний правый
-  getMarkerCenter(markerById[2],scaleX,scaleY)  // D — нижний левый
+  const points = [
+  getMarkerCenter(markerById[0], scaleX, scaleY), // A — верхний левый
+  getMarkerCenter(markerById[1], scaleX, scaleY), // B — верхний правый
+  getMarkerCenter(markerById[3], scaleX, scaleY), // D — нижний правый
+  getMarkerCenter(markerById[2], scaleX, scaleY)  // C — нижний левый
 ];
 
     const stable =
