@@ -978,48 +978,8 @@ function drawAR(
           scaleX,
           scaleY
         );
-// ═══════════════════════════════════
-// ВНУТРЕННИЕ ТОЧКИ
-// ═══════════════════════════════════
 
-const innerPoints = [];
 
-const innerCount = 30;
-const innerRadius = 0.40;
-
-for (let i = 0; i < innerCount; i++) {
-
-  const angle = Math.random() * Math.PI * 2;
-  const distance =
-    Math.sqrt(Math.random()) * innerRadius;
-
-  const x =
-    centerX +
-    Math.cos(angle) * distance;
-
-  const y =
-    centerY +
-    Math.sin(angle) * distance;
-
-  innerPoints.push(
-    projectPoint(H, x, y)
-  );
-}
-innerPoints.forEach((p) => {
-
-  ctx.beginPath();
-
-  ctx.arc(
-    p.x,
-    p.y,
-    4,
-    0,
-    Math.PI * 2
-  );
-
-  ctx.fillStyle = "#00ff00";
-  ctx.fill();
-});
       ctx.beginPath();
 
       ctx.arc(
