@@ -172,6 +172,7 @@ const nextHoleBtn =
 
 let selectedHole = 1;
 let pathStep = 0;
+  let innerPathStep = 0;
 
 const threadPath = [
   1,
@@ -182,6 +183,7 @@ const threadPath = [
 ];
   
 nextHoleBtn.addEventListener("click", () => {
+  // внешний маршрут
   pathStep++;
 
   if (pathStep >= threadPath.length) {
@@ -189,6 +191,13 @@ nextHoleBtn.addEventListener("click", () => {
   }
 
   selectedHole = threadPath[pathStep];
+
+  // внутренний маршрут
+  innerPathStep++;
+
+  if (innerPathStep >= window.innerPoints.length) {
+    innerPathStep = 0;
+  }
 });
   
 let stream = null;
@@ -1310,9 +1319,9 @@ ctx.fillStyle = "#00ff00";
 });
   // ===== ПЕРЕХОД МЕЖДУ ВНУТРЕННИМИ ТОЧКАМИ =====
 
-const innerCurrentIndex = pathStep % window.innerPoints.length;
+const innerCurrentIndex = innerPathStep;
 const innerNextIndex =
-  (innerCurrentIndex + 1) % window.innerPoints.length;
+  (innerPathStep + 1) % window.innerPoints.length;
 
 const innerCurrent =
   projectPoint(
