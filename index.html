@@ -1299,6 +1299,15 @@ if (!window.innerPoints) {
     });
   }
 }
+  // Рисуем внутренние точки
+window.innerPoints.forEach((point) => {
+  const p = projectPoint(H, point.x, point.y);
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#00ffff";
+  ctx.fill();
+});
 // ===== ТЕСТОВЫЕ ТОЧКИ =====
 const holes = 260;
 const holeRadius = 0.438;
