@@ -120,8 +120,8 @@
 }
   </style>
 
-  <script src="https://damianofalcioni.github.io/js-aruco2/src/cv.js"></script>
-  <script src="https://damianofalcioni.github.io/js-aruco2/src/aruco.js"></script>
+  <script src="https://damianofalcioni.github.io/js-aruco2/src/cv.js">
+  <script src="https://damianofalcioni.github.io/js-aruco2/src/aruco.js">
 </head>
 
 <body>
@@ -1467,4 +1467,59 @@ ctx.lineWidth = 2;
 ctx.stroke();
 }
 } // drawAR
+    function drawObjective() {
+
+  const ctx = document
+    .getElementById("canvas")
+    .getContext("2d");
+
+  const centerX = ctx.canvas.width / 2;
+  const centerY = ctx.canvas.height / 2;
+
+  const radius =
+    Math.min(
+      ctx.canvas.width,
+      ctx.canvas.height
+    ) * 0.45;
+
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(
+    0,
+    0,
+    ctx.canvas.width,
+    ctx.canvas.height
+  );
+
+  ctx.globalCompositeOperation =
+    "destination-out";
+
+  ctx.beginPath();
+
+  ctx.arc(
+    centerX,
+    centerY,
+    radius,
+    0,
+    Math.PI * 2
+  );
+
+  ctx.fill();
+
+  ctx.globalCompositeOperation =
+    "source-over";
+
+  ctx.beginPath();
+
+  ctx.arc(
+    centerX,
+    centerY,
+    radius,
+    0,
+    Math.PI * 2
+  );
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(0,0,0,0.8)";
+  ctx.stroke();
+}
 </script>
