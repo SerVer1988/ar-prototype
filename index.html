@@ -244,8 +244,17 @@ function createMarkerSheet() {
 
     div.className = "marker";
 
-    div.innerHTML =
-      dictionary.generateSVG(id);
+    div.innerHTML = `
+  ${dictionary.generateSVG(id)}
+  <div style="
+    text-align:center;
+    font:bold 24px Arial;
+    color:#000;
+    margin-top:4px;
+  ">
+    ${["A","B","C","D"][id]}
+  </div>
+`;
 
     markerSheet.appendChild(div);
   });
