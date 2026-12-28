@@ -844,11 +844,17 @@ function projectPoint(
   y
 ) {
 
+  // Масштаб всей виртуальной рабочей области
+  const AR_SCALE = 1.08;
+
+  // Увеличиваем относительно центра заготовки
+  x = 0.5 + (x - 0.5) * AR_SCALE;
+  y = 0.5 + (y - 0.5) * AR_SCALE;
+
   const denominator =
     H.h31 * x +
     H.h32 * y +
     H.h33;
-
 
   return {
 
@@ -868,7 +874,6 @@ function projectPoint(
 
   };
 }
-
 
 // ═══════════════════════════════════════
 // ОТРИСОВКА AR
